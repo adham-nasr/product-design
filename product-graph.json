@@ -1,51 +1,17 @@
 {
   "legend": [
-    {
-      "name": "Catalog & Offer",
-      "tone": ""
-    },
-    {
-      "name": "Learning",
-      "tone": "success"
-    },
-    {
-      "name": "Marketplace",
-      "tone": "amber"
-    },
-    {
-      "name": "Commerce",
-      "tone": "info"
-    },
-    {
-      "name": "Governance",
-      "tone": "crimson"
-    },
-    {
-      "name": "Cross-Division",
-      "tone": "warning"
-    }
+    { "name": "Catalog & Offer", "tone": "" },
+    { "name": "Learning", "tone": "success" },
+    { "name": "Marketplace", "tone": "amber" },
+    { "name": "Governance", "tone": "crimson" },
+    { "name": "Booking", "tone": "warning" }
   ],
   "stores": {
-    "table": {
-      "name": "Table",
-      "why": "A table in PostgreSQL: fixed columns, keys the database checks, changed in transactions."
-    },
-    "document": {
-      "name": "Document",
-      "why": "A JSON document, checked against its schema, kept in PostgreSQL's jsonb: its shape varies from one to another, and it is read and written whole."
-    },
-    "log": {
-      "name": "Event log",
-      "why": "An append-only log: rows are only added, never changed or deleted, kept by month, as proof and history; the current state is read from its latest entries."
-    },
-    "cache": {
-      "name": "Cache",
-      "why": "The cache (Valkey), with an expiry: it lives for minutes or hours and is read on every request; ending it is deleting its key."
-    },
-    "secret": {
-      "name": "Secret store",
-      "why": "The secret store (a vault): the secret itself never sits in the database, which keeps only a reference to it."
-    }
+    "table": { "name": "Table", "why": "A table in PostgreSQL: fixed columns, keys the database checks, changed in transactions." },
+    "document": { "name": "Document", "why": "A JSON document, checked against its schema, kept in PostgreSQL's jsonb: its shape varies from one to another, and it is read and written whole." },
+    "log": { "name": "Event log", "why": "An append-only log: rows are only added, never changed or deleted, kept by month, as proof and history; the current state is read from its latest entries." },
+    "cache": { "name": "Cache", "why": "The cache (Valkey), with an expiry: it lives for minutes or hours and is read on every request; ending it is deleting its key." },
+    "secret": { "name": "Secret store", "why": "The secret store (a vault): the secret itself never sits in the database, which keeps only a reference to it." }
   },
   "changes": [
     "Product domain modeled as Catalog + Offer + Commerce + Entitlement + Fulfillment + Governance shared across Academy, Marketplace, Talents, Community, Solutions, Services divisions",
@@ -68,69 +34,26 @@
     "Cohort: scheduled→open→full/waitlist→running→completed/cancelled",
     "Certificate: issued→verified (QR)→revoked if needed",
     "JobPost: draft→active→expired/closed; featured: unpaid_free | paid_featured",
-    "WorkspaceBooking: held→confirmed→checked_in→completed (cancelled/no_show branch)"
+    "WorkspaceBooking: held→confirmed→checked_in→completed (cancelled/no_show branch)",
+    "Removed: Category/Tag/Skill, Review/Rating, Enrollment, Progress, Badge (other contexts)",
+    "Removed: RFQRequest, RFQOffer (per feedback)",
+    "Removed: CartCheckout, Invoice, Coupon, InstallmentPlan, Subscription, Refund, Payout, CreditTransaction (commerce simplified)",
+    "Removed: TalentProfile, WorkItem, JobPost, Application, Internship (Talents context)",
+    "Added: WorkspaceBooking, Event, Challenge (Booking domain)",
+    "Removed: Order, Payment, Wallet (commerce/infrastructure — not product domain)"
   ],
   "presets": [
-    [
-      "All entities",
-      "MATCH (n) RETURN n"
-    ],
-    [
-      "New tables",
-      "MATCH (n {change: 'new'}) RETURN n"
-    ],
-    [
-      "Changed or renamed",
-      "MATCH (n {change: 'changed|renamed|moved', label: 'Entity|Cache'}) RETURN n"
-    ],
-    [
-      "Catalog & Offer",
-      "MATCH (n) WHERE n.module IN ['catalog','offer'] RETURN n"
-    ],
-    [
-      "Learning products",
-      "MATCH (n) WHERE n.module = 'learning' RETURN n"
-    ],
-    [
-      "Marketplace products",
-      "MATCH (n) WHERE n.module = 'marketplace' RETURN n"
-    ],
-    [
-      "Commerce flow",
-      "MATCH (n) WHERE n.module = 'commerce' RETURN n"
-    ],
-    [
-      "Governance",
-      "MATCH (n) WHERE n.module = 'governance' RETURN n"
-    ],
-    [
-      "Talents & Community",
-      "MATCH (n) WHERE n.module IN ['talents','community'] RETURN n"
-    ],
-    [
-      "Cross-division links",
-      "MATCH (n)-[r {cross: true}]->(m) RETURN n, r, m"
-    ],
-    [
-      "CatalogItem hierarchy",
-      "MATCH (n)-[r:inherits]->(m {name: 'CatalogItem'}) RETURN n, r, m"
-    ],
-    [
-      "Order → Entitlement → Fulfillment",
-      "MATCH (o:Order)-[:hasEntitlement]->(e)-[:fulfillsVia]->(f) RETURN o, e, f"
-    ],
-    [
-      "Product → Version → License",
-      "MATCH (p:Product)-[:hasVersion]->(v)<-[:forVersion]-(l:License) RETURN p, v, l"
-    ],
-    [
-      "Course → Cohort → Session",
-      "MATCH (c:Course)-[:hasCohort]->(ch)-[:hasSession]->(s) RETURN c, ch, s"
-    ],
-    [
-      "Certificate → WorkItem sync",
-      "MATCH (c:Certificate)-[:syncsTo]->(w:WorkItem) RETURN c, w"
-    ]
+    [ "All entities", "MATCH (n) RETURN n" ],
+    [ "New tables", "MATCH (n {change: 'new'}) RETURN n" ],
+    [ "Changed or renamed", "MATCH (n {change: 'changed|renamed|moved', label: 'Entity|Cache'}) RETURN n" ],
+    [ "Catalog & Offer", "MATCH (n) WHERE n.module IN ['catalog','offer'] RETURN n" ],
+    [ "Learning products", "MATCH (n) WHERE n.module = 'learning' RETURN n" ],
+    [ "Marketplace products", "MATCH (n) WHERE n.module = 'marketplace' RETURN n" ],
+    [ "Governance", "MATCH (n) WHERE n.module = 'governance' RETURN n" ],
+    [ "Booking", "MATCH (n) WHERE n.module = 'booking' RETURN n" ],
+    [ "CatalogItem hierarchy", "MATCH (n)-[r:inherits]->(m {name: 'CatalogItem'}) RETURN n, r, m" ],
+    [ "Product → Version → License", "MATCH (p:Product)-[:hasVersion]->(v)<-[:forVersion]-(l:License) RETURN p, v, l" ],
+    [ "Course → Cohort → Session", "MATCH (c:Course)-[:hasCohort]->(ch)-[:hasSession]->(s) RETURN c, ch, s" ]
   ],
   "nodes": [
     {
@@ -144,72 +67,17 @@
       "why": "Abstract base supertype for all purchasable things: identity, division, kind, title, description, owner, status, AI flag, governance state. All product types inherit from this.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "division",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "kind",
-          "text",
-          "",
-          false
-        ],
-        [
-          "title",
-          "text",
-          "",
-          false
-        ],
-        [
-          "description",
-          "text",
-          "",
-          true
-        ],
-        [
-          "ownerId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "aiFlag",
-          "bool",
-          "",
-          false
-        ],
-        [
-          "governanceState",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "createdAt",
-          "ts",
-          "",
-          false
-        ],
-        [
-          "updatedAt",
-          "ts",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "division", "enum", "", false ],
+        [ "kind", "text", "", false ],
+        [ "title", "text", "", false ],
+        [ "description", "text", "", true ],
+        [ "ownerId", "uuid", "FK", false ],
+        [ "status", "enum", "", false ],
+        [ "aiFlag", "bool", "", false ],
+        [ "governanceState", "enum", "", false ],
+        [ "createdAt", "ts", "", false ],
+        [ "updatedAt", "ts", "", false ]
       ],
       "root": true,
       "agg": "CatalogItem",
@@ -221,16 +89,9 @@
       "what": "Abstract base entity for anything that can be discovered, authored, governed, priced, purchased/enrolled, fulfilled, and reviewed. All product types inherit from this.",
       "tone": "",
       "domainName": "Catalog",
-      "x": 1500,
-      "y": 1000,
-      "r": 60,
-      "lines": [
-        "CatalogItem"
-      ],
-      "sx": 300,
-      "sy": 300,
-      "tx": 3158,
-      "ty": 200
+      "x": 1500, "y": 1000, "r": 60,
+      "lines": ["CatalogItem"],
+      "sx": 300, "sy": 300, "tx": 3158, "ty": 200
     },
     {
       "id": "CatalogOffer",
@@ -243,72 +104,17 @@
       "why": "How a CatalogItem is sold: separates product identity from price, term, billing model, eligibility, seats, schedule.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "itemId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "offerType",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "priceEGP",
-          "decimal",
-          "",
-          true
-        ],
-        [
-          "priceUSD",
-          "decimal",
-          "",
-          true
-        ],
-        [
-          "billingModel",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "refundPolicy",
-          "text",
-          "",
-          true
-        ],
-        [
-          "seats",
-          "int",
-          "",
-          true
-        ],
-        [
-          "schedule",
-          "json",
-          "",
-          true
-        ],
-        [
-          "eligibility",
-          "json",
-          "",
-          true
-        ],
-        [
-          "active",
-          "bool",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "itemId", "uuid", "FK", false ],
+        [ "offerType", "enum", "", false ],
+        [ "priceEGP", "decimal", "", true ],
+        [ "priceUSD", "decimal", "", true ],
+        [ "billingModel", "enum", "", false ],
+        [ "refundPolicy", "text", "", true ],
+        [ "seats", "int", "", true ],
+        [ "schedule", "json", "", true ],
+        [ "eligibility", "json", "", true ],
+        [ "active", "bool", "", false ]
       ],
       "root": true,
       "agg": "CatalogOffer",
@@ -320,268 +126,9 @@
       "what": "Commercial wrapper for a CatalogItem: price (EGP/USD), billing model (one-time, installment, subscription, credits, quote), refund policy, seats, schedule, eligibility rules.",
       "tone": "",
       "domainName": "Catalog",
-      "x": 1700,
-      "y": 1000,
-      "r": 50,
-      "lines": [
-        "CatalogOffer"
-      ],
-      "sx": 350,
-      "sy": 300,
-      "tx": 3500,
-      "ty": 200
-    },
-    {
-      "id": "Category",
-      "name": "Category",
-      "label": "Entity",
-      "domain": "products",
-      "module": "catalog",
-      "kind": "master data (planet)",
-      "change": "new",
-      "why": "Hierarchical taxonomy for filtering, search, recommendations across all divisions.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "name",
-          "text",
-          "",
-          false
-        ],
-        [
-          "parentId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "taxonomy",
-          "text",
-          "",
-          false
-        ]
-      ],
-      "root": true,
-      "agg": "Category",
-      "rls": "public",
-      "keep": "published",
-      "personal": false,
-      "cache": false,
-      "store": "table",
-      "what": "Category/Tag/Skill taxonomy for filtering, search, and recommendations.",
-      "tone": "",
-      "domainName": "Catalog",
-      "x": 1400,
-      "y": 850,
-      "r": 45,
-      "lines": [
-        "Category"
-      ],
-      "sx": 300,
-      "sy": 360,
-      "tx": 3158,
-      "ty": 260
-    },
-    {
-      "id": "MediaAsset",
-      "name": "MediaAsset",
-      "label": "Entity",
-      "domain": "products",
-      "module": "catalog",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Covers, screenshots, videos, transcripts for CatalogItems.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "type",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "url",
-          "text",
-          "",
-          false
-        ],
-        [
-          "alt",
-          "text",
-          "",
-          true
-        ],
-        [
-          "language",
-          "text",
-          "",
-          true
-        ]
-      ],
-      "root": false,
-      "agg": "CatalogItem",
-      "rls": "public",
-      "keep": "published",
-      "personal": false,
-      "cache": false,
-      "store": "document",
-      "what": "Media assets for catalog items: covers, screenshots, videos, transcripts.",
-      "tone": "",
-      "domainName": "Catalog",
-      "x": 1600,
-      "y": 850,
-      "r": 40,
-      "lines": [
-        "MediaAsset"
-      ],
-      "sx": 350,
-      "sy": 360,
-      "tx": 3500,
-      "ty": 260
-    },
-    {
-      "id": "ReviewRating",
-      "name": "ReviewRating",
-      "label": "Entity",
-      "domain": "products",
-      "module": "catalog",
-      "kind": "facts (star)",
-      "change": "new",
-      "why": "User reviews and ratings for reputation; moderation applies.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "userId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "itemId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "rating",
-          "int",
-          "",
-          false
-        ],
-        [
-          "text",
-          "text",
-          "",
-          true
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ]
-      ],
-      "root": true,
-      "agg": "ReviewRating",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "table",
-      "what": "User reviews and ratings for CatalogItems; subject to moderation.",
-      "tone": "",
-      "domainName": "Catalog",
-      "x": 1800,
-      "y": 850,
-      "r": 45,
-      "lines": [
-        "ReviewRating"
-      ],
-      "sx": 400,
-      "sy": 360,
-      "tx": 3850,
-      "ty": 260
-    },
-    {
-      "id": "Consent",
-      "name": "Consent",
-      "label": "Entity",
-      "domain": "products",
-      "module": "catalog",
-      "kind": "facts (star)",
-      "change": "new",
-      "why": "Required before enroll/teach/publish; terms and privacy version tracking.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "userId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "termsVersion",
-          "text",
-          "",
-          false
-        ],
-        [
-          "privacyVersion",
-          "text",
-          "",
-          false
-        ],
-        [
-          "acceptedAt",
-          "ts",
-          "",
-          false
-        ]
-      ],
-      "root": true,
-      "agg": "Consent",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "log",
-      "what": "User consent to terms and privacy before enrolling, teaching, or publishing.",
-      "tone": "",
-      "domainName": "Catalog",
-      "x": 1900,
-      "y": 1000,
-      "r": 45,
-      "lines": [
-        "Consent"
-      ],
-      "sx": 450,
-      "sy": 300,
-      "tx": 4200,
-      "ty": 200
+      "x": 1700, "y": 1000, "r": 50,
+      "lines": ["CatalogOffer"],
+      "sx": 350, "sy": 300, "tx": 3500, "ty": 200
     },
     {
       "id": "Course",
@@ -594,72 +141,17 @@
       "why": "Learning product with modules, lessons, assessments, projects. Inherits from CatalogItem.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK FK",
-          false
-        ],
-        [
-          "level",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "format",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "hours",
-          "int",
-          "",
-          false
-        ],
-        [
-          "lessons",
-          "int",
-          "",
-          false
-        ],
-        [
-          "outcomes",
-          "json",
-          "",
-          true
-        ],
-        [
-          "instructorIds",
-          "uuid[]",
-          "",
-          true
-        ],
-        [
-          "providerId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "priceEGP",
-          "decimal",
-          "",
-          true
-        ],
-        [
-          "priceUSD",
-          "decimal",
-          "",
-          true
-        ],
-        [
-          "installments",
-          "bool",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK FK", false ],
+        [ "level", "enum", "", false ],
+        [ "format", "enum", "", false ],
+        [ "hours", "int", "", false ],
+        [ "lessons", "int", "", false ],
+        [ "outcomes", "json", "", true ],
+        [ "instructorIds", "uuid[]", "", true ],
+        [ "providerId", "uuid", "FK", true ],
+        [ "priceEGP", "decimal", "", true ],
+        [ "priceUSD", "decimal", "", true ],
+        [ "installments", "bool", "", false ]
       ],
       "root": false,
       "agg": "Course",
@@ -671,16 +163,9 @@
       "what": "A learning product with modules, lessons, quizzes, projects. Can be sold directly, inside a Program, inside a Path, or through a Cohort.",
       "tone": "success",
       "domainName": "Learning",
-      "x": 800,
-      "y": 600,
-      "r": 50,
-      "lines": [
-        "Course"
-      ],
-      "sx": 300,
-      "sy": 420,
-      "tx": 3158,
-      "ty": 320
+      "x": 800, "y": 600, "r": 50,
+      "lines": ["Course"],
+      "sx": 300, "sy": 420, "tx": 3158, "ty": 320
     },
     {
       "id": "Module",
@@ -693,30 +178,10 @@
       "why": "Container for lessons/assets within a Course.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "courseId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "order",
-          "int",
-          "",
-          false
-        ],
-        [
-          "title",
-          "text",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "courseId", "uuid", "FK", false ],
+        [ "order", "int", "", false ],
+        [ "title", "text", "", false ]
       ],
       "root": false,
       "agg": "Course",
@@ -728,16 +193,9 @@
       "what": "Module within a Course: order, title, contains lessons and assets.",
       "tone": "success",
       "domainName": "Learning",
-      "x": 650,
-      "y": 500,
-      "r": 40,
-      "lines": [
-        "Module"
-      ],
-      "sx": 250,
-      "sy": 480,
-      "tx": 2800,
-      "ty": 380
+      "x": 650, "y": 500, "r": 40,
+      "lines": ["Module"],
+      "sx": 250, "sy": 480, "tx": 2800, "ty": 380
     },
     {
       "id": "Lesson",
@@ -750,48 +208,13 @@
       "why": "Individual learning unit: video, article, or live session with captions and transcript.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "moduleId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "type",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "captionsAR",
-          "bool",
-          "",
-          false
-        ],
-        [
-          "captionsEN",
-          "bool",
-          "",
-          false
-        ],
-        [
-          "transcript",
-          "text",
-          "",
-          true
-        ],
-        [
-          "duration",
-          "int",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "moduleId", "uuid", "FK", false ],
+        [ "type", "enum", "", false ],
+        [ "captionsAR", "bool", "", false ],
+        [ "captionsEN", "bool", "", false ],
+        [ "transcript", "text", "", true ],
+        [ "duration", "int", "", false ]
       ],
       "root": false,
       "agg": "Course",
@@ -803,16 +226,9 @@
       "what": "Lesson within a module: type (video/article/live), captions AR/EN, transcript, duration. Progress tracked per learner.",
       "tone": "success",
       "domainName": "Learning",
-      "x": 550,
-      "y": 400,
-      "r": 35,
-      "lines": [
-        "Lesson"
-      ],
-      "sx": 200,
-      "sy": 540,
-      "tx": 2450,
-      "ty": 440
+      "x": 550, "y": 400, "r": 35,
+      "lines": ["Lesson"],
+      "sx": 200, "sy": 540, "tx": 2450, "ty": 440
     },
     {
       "id": "Assessment",
@@ -825,30 +241,10 @@
       "why": "Quiz or exam attached to lesson/course/program with passing rules.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "type",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "questions",
-          "json",
-          "",
-          false
-        ],
-        [
-          "passingRule",
-          "text",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "type", "enum", "", false ],
+        [ "questions", "json", "", false ],
+        [ "passingRule", "text", "", false ]
       ],
       "root": false,
       "agg": "Course",
@@ -860,16 +256,9 @@
       "what": "Assessment (quiz/exam) with questions and passing rules, attached to lesson, course, or program.",
       "tone": "success",
       "domainName": "Learning",
-      "x": 700,
-      "y": 400,
-      "r": 40,
-      "lines": [
-        "Assessment"
-      ],
-      "sx": 250,
-      "sy": 540,
-      "tx": 3000,
-      "ty": 440
+      "x": 700, "y": 400, "r": 40,
+      "lines": ["Assessment"],
+      "sx": 250, "sy": 540, "tx": 3000, "ty": 440
     },
     {
       "id": "Project",
@@ -882,42 +271,12 @@
       "why": "Graduation/portfolio project with brief, rubric, submission.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "courseId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "programId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "brief",
-          "text",
-          "",
-          false
-        ],
-        [
-          "rubric",
-          "json",
-          "",
-          true
-        ],
-        [
-          "submission",
-          "json",
-          "",
-          true
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "courseId", "uuid", "FK", true ],
+        [ "programId", "uuid", "FK", true ],
+        [ "brief", "text", "", false ],
+        [ "rubric", "json", "", true ],
+        [ "submission", "json", "", true ]
       ],
       "root": false,
       "agg": "Course",
@@ -929,16 +288,9 @@
       "what": "Project for graduation or portfolio: brief, rubric, submission.",
       "tone": "success",
       "domainName": "Learning",
-      "x": 850,
-      "y": 400,
-      "r": 40,
-      "lines": [
-        "Project"
-      ],
-      "sx": 350,
-      "sy": 540,
-      "tx": 3500,
-      "ty": 440
+      "x": 850, "y": 400, "r": 40,
+      "lines": ["Project"],
+      "sx": 350, "sy": 540, "tx": 3500, "ty": 440
     },
     {
       "id": "Program",
@@ -951,42 +303,12 @@
       "why": "Credential-bearing multi-course learning product. Inherits from CatalogItem.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK FK",
-          false
-        ],
-        [
-          "kind",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "parts",
-          "json",
-          "",
-          false
-        ],
-        [
-          "courseIds",
-          "uuid[]",
-          "",
-          false
-        ],
-        [
-          "priceEGP",
-          "decimal",
-          "",
-          true
-        ],
-        [
-          "priceUSD",
-          "decimal",
-          "",
-          true
-        ]
+        [ "id", "uuid", "PK FK", false ],
+        [ "kind", "enum", "", false ],
+        [ "parts", "json", "", false ],
+        [ "courseIds", "uuid[]", "", false ],
+        [ "priceEGP", "decimal", "", true ],
+        [ "priceUSD", "decimal", "", true ]
       ],
       "root": false,
       "agg": "Program",
@@ -998,16 +320,9 @@
       "what": "Credential-bearing learning product: Certificate, Diploma, Bootcamp, or University track. Composes multiple Courses.",
       "tone": "success",
       "domainName": "Learning",
-      "x": 800,
-      "y": 750,
-      "r": 50,
-      "lines": [
-        "Program"
-      ],
-      "sx": 300,
-      "sy": 420,
-      "tx": 3158,
-      "ty": 320
+      "x": 800, "y": 750, "r": 50,
+      "lines": ["Program"],
+      "sx": 300, "sy": 420, "tx": 3158, "ty": 320
     },
     {
       "id": "Path",
@@ -1020,24 +335,9 @@
       "why": "Career path with ordered Course/Program steps. Inherits from CatalogItem.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK FK",
-          false
-        ],
-        [
-          "title",
-          "text",
-          "",
-          false
-        ],
-        [
-          "steps",
-          "json",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK FK", false ],
+        [ "title", "text", "", false ],
+        [ "steps", "json", "", false ]
       ],
       "root": false,
       "agg": "Path",
@@ -1049,16 +349,9 @@
       "what": "Career path: ordered sequence of Course and/or Program steps. Suggested by assessment.",
       "tone": "success",
       "domainName": "Learning",
-      "x": 950,
-      "y": 750,
-      "r": 50,
-      "lines": [
-        "Path"
-      ],
-      "sx": 400,
-      "sy": 420,
-      "tx": 3650,
-      "ty": 320
+      "x": 950, "y": 750, "r": 50,
+      "lines": ["Path"],
+      "sx": 400, "sy": 420, "tx": 3650, "ty": 320
     },
     {
       "id": "Cohort",
@@ -1071,54 +364,14 @@
       "why": "Time-bound offering of a Course or Program with schedule, capacity, waitlist. Inherits from CatalogItem.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK FK",
-          false
-        ],
-        [
-          "courseId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "programId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "schedule",
-          "json",
-          "",
-          false
-        ],
-        [
-          "capacity",
-          "int",
-          "",
-          false
-        ],
-        [
-          "waitlist",
-          "bool",
-          "",
-          false
-        ],
-        [
-          "instructorId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "location",
-          "text",
-          "",
-          true
-        ]
+        [ "id", "uuid", "PK FK", false ],
+        [ "courseId", "uuid", "FK", true ],
+        [ "programId", "uuid", "FK", true ],
+        [ "schedule", "json", "", false ],
+        [ "capacity", "int", "", false ],
+        [ "waitlist", "bool", "", false ],
+        [ "instructorId", "uuid", "FK", true ],
+        [ "location", "text", "", true ]
       ],
       "root": false,
       "agg": "Cohort",
@@ -1130,16 +383,9 @@
       "what": "Time-bound offering of a Course or Program: schedule, capacity, waitlist, instructor, location/hybrid. Uses shared Alexandria calendar.",
       "tone": "success",
       "domainName": "Learning",
-      "x": 650,
-      "y": 700,
-      "r": 45,
-      "lines": [
-        "Cohort"
-      ],
-      "sx": 250,
-      "sy": 480,
-      "tx": 2800,
-      "ty": 380
+      "x": 650, "y": 700, "r": 45,
+      "lines": ["Cohort"],
+      "sx": 250, "sy": 480, "tx": 2800, "ty": 380
     },
     {
       "id": "LiveSession",
@@ -1152,42 +398,12 @@
       "why": "Live or onsite session within a Cohort. Inherits from CatalogItem.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK FK",
-          false
-        ],
-        [
-          "cohortId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "startsAt",
-          "ts",
-          "",
-          false
-        ],
-        [
-          "venue",
-          "text",
-          "",
-          true
-        ],
-        [
-          "seats",
-          "int",
-          "",
-          false
-        ],
-        [
-          "recordingUrl",
-          "text",
-          "",
-          true
-        ]
+        [ "id", "uuid", "PK FK", false ],
+        [ "cohortId", "uuid", "FK", false ],
+        [ "startsAt", "ts", "", false ],
+        [ "venue", "text", "", true ],
+        [ "seats", "int", "", false ],
+        [ "recordingUrl", "text", "", true ]
       ],
       "root": false,
       "agg": "LiveSession",
@@ -1199,16 +415,9 @@
       "what": "Live or onsite session within a Cohort: start time, venue, seats, recording. Uses shared Alexandria calendar.",
       "tone": "success",
       "domainName": "Learning",
-      "x": 550,
-      "y": 800,
-      "r": 40,
-      "lines": [
-        "LiveSession"
-      ],
-      "sx": 200,
-      "sy": 480,
-      "tx": 2450,
-      "ty": 380
+      "x": 550, "y": 800, "r": 40,
+      "lines": ["LiveSession"],
+      "sx": 200, "sy": 480, "tx": 2450, "ty": 380
     },
     {
       "id": "OnsiteSession",
@@ -1221,36 +430,11 @@
       "why": "Physical onsite session with venue and capacity. Inherits from CatalogItem.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK FK",
-          false
-        ],
-        [
-          "cohortId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "startsAt",
-          "ts",
-          "",
-          false
-        ],
-        [
-          "venue",
-          "text",
-          "",
-          false
-        ],
-        [
-          "seats",
-          "int",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK FK", false ],
+        [ "cohortId", "uuid", "FK", false ],
+        [ "startsAt", "ts", "", false ],
+        [ "venue", "text", "", false ],
+        [ "seats", "int", "", false ]
       ],
       "root": false,
       "agg": "OnsiteSession",
@@ -1262,172 +446,9 @@
       "what": "Physical onsite session: venue, start time, seats.",
       "tone": "success",
       "domainName": "Learning",
-      "x": 750,
-      "y": 800,
-      "r": 40,
-      "lines": [
-        "OnsiteSession"
-      ],
-      "sx": 300,
-      "sy": 480,
-      "tx": 3000,
-      "ty": 380
-    },
-    {
-      "id": "Enrollment",
-      "name": "Enrollment",
-      "label": "Entity",
-      "domain": "products",
-      "module": "learning",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Grants learning access and tracks progress. Not a payment — separate from Order.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "userId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "courseId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "programId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "pathId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "cohortId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "offerId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "paymentId",
-          "uuid",
-          "FK",
-          true
-        ]
-      ],
-      "root": true,
-      "agg": "Enrollment",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "table",
-      "what": "Enrollment grants course/program/path/cohort access and tracks progress. Separate from payment/order. No duplicate active enrollment per offer.",
-      "tone": "success",
-      "domainName": "Learning",
-      "x": 800,
-      "y": 900,
-      "r": 50,
-      "lines": [
-        "Enrollment"
-      ],
-      "sx": 300,
-      "sy": 360,
-      "tx": 3158,
-      "ty": 260
-    },
-    {
-      "id": "Progress",
-      "name": "Progress",
-      "label": "Entity",
-      "domain": "products",
-      "module": "learning",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Per-learner per-enrollment progress: lesson completion, notes, quiz results.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "enrollmentId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "lessonId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "percent",
-          "int",
-          "",
-          false
-        ],
-        [
-          "notes",
-          "text",
-          "",
-          true
-        ],
-        [
-          "quizResults",
-          "json",
-          "",
-          true
-        ]
-      ],
-      "root": false,
-      "agg": "Enrollment",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "table",
-      "what": "Learning progress per enrollment per lesson: percent complete, notes, quiz results.",
-      "tone": "success",
-      "domainName": "Learning",
-      "x": 950,
-      "y": 900,
-      "r": 45,
-      "lines": [
-        "Progress"
-      ],
-      "sx": 400,
-      "sy": 360,
-      "tx": 3650,
-      "ty": 260
+      "x": 750, "y": 800, "r": 40,
+      "lines": ["OnsiteSession"],
+      "sx": 300, "sy": 480, "tx": 3000, "ty": 380
     },
     {
       "id": "Certificate",
@@ -1440,48 +461,13 @@
       "why": "QR-verifiable credential from Program/Course completion. Opt-in sync to Talents WorkItem.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK FK",
-          false
-        ],
-        [
-          "enrollmentId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "userId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "programId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "qrCode",
-          "text",
-          "",
-          false
-        ],
-        [
-          "verificationStatus",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "issuedAt",
-          "ts",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK FK", false ],
+        [ "enrollmentId", "uuid", "FK", false ],
+        [ "userId", "uuid", "FK", false ],
+        [ "programId", "uuid", "FK", true ],
+        [ "qrCode", "text", "", false ],
+        [ "verificationStatus", "enum", "", false ],
+        [ "issuedAt", "ts", "", false ]
       ],
       "root": false,
       "agg": "Certificate",
@@ -1493,73 +479,9 @@
       "what": "Certificate from Program/Course completion: QR code, verification status, public /academy/verify/:id. Opt-in sync to Talents as WorkItem.",
       "tone": "success",
       "domainName": "Learning",
-      "x": 1100,
-      "y": 900,
-      "r": 50,
-      "lines": [
-        "Certificate"
-      ],
-      "sx": 500,
-      "sy": 360,
-      "tx": 4200,
-      "ty": 260
-    },
-    {
-      "id": "Badge",
-      "name": "Badge",
-      "label": "Entity",
-      "domain": "products",
-      "module": "learning",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Reputation badge from learning achievements; can sync to Talents.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "userId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "type",
-          "text",
-          "",
-          false
-        ],
-        [
-          "source",
-          "text",
-          "",
-          false
-        ]
-      ],
-      "root": true,
-      "agg": "Badge",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "table",
-      "what": "Badge from learning achievements; reputation signal, can sync to Talents.",
-      "tone": "success",
-      "domainName": "Learning",
-      "x": 1250,
-      "y": 900,
-      "r": 45,
-      "lines": [
-        "Badge"
-      ],
-      "sx": 550,
-      "sy": 360,
-      "tx": 4550,
-      "ty": 260
+      "x": 1100, "y": 900, "r": 50,
+      "lines": ["Certificate"],
+      "sx": 500, "sy": 360, "tx": 4200, "ty": 260
     },
     {
       "id": "Product",
@@ -1572,66 +494,16 @@
       "why": "Marketplace digital product: research, plan, design, template, software. Inherits from CatalogItem.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK FK",
-          false
-        ],
-        [
-          "type",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "vendorId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "tech",
-          "text[]",
-          "",
-          true
-        ],
-        [
-          "specs",
-          "json",
-          "",
-          true
-        ],
-        [
-          "demoUrl",
-          "text",
-          "",
-          true
-        ],
-        [
-          "screenshots",
-          "text[]",
-          "",
-          true
-        ],
-        [
-          "license",
-          "text",
-          "",
-          false
-        ],
-        [
-          "refundable",
-          "bool",
-          "",
-          false
-        ],
-        [
-          "aiFlag",
-          "bool",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK FK", false ],
+        [ "type", "enum", "", false ],
+        [ "vendorId", "uuid", "FK", false ],
+        [ "tech", "text[]", "", true ],
+        [ "specs", "json", "", true ],
+        [ "demoUrl", "text", "", true ],
+        [ "screenshots", "text[]", "", true ],
+        [ "license", "text", "", false ],
+        [ "refundable", "bool", "", false ],
+        [ "aiFlag", "bool", "", false ]
       ],
       "root": false,
       "agg": "Product",
@@ -1643,16 +515,9 @@
       "what": "Marketplace digital product: research, plan, design, template, software. Has versions, demos, licenses, refunds. Vendor responsible for rights.",
       "tone": "amber",
       "domainName": "Marketplace",
-      "x": 2200,
-      "y": 600,
-      "r": 50,
-      "lines": [
-        "Product"
-      ],
-      "sx": 800,
-      "sy": 420,
-      "tx": 5000,
-      "ty": 320
+      "x": 2200, "y": 600, "r": 50,
+      "lines": ["Product"],
+      "sx": 800, "sy": 420, "tx": 5000, "ty": 320
     },
     {
       "id": "ProductVersion",
@@ -1665,48 +530,13 @@
       "why": "Version/build of a Marketplace Product with changelog and scan status. Inherits from CatalogItem.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK FK",
-          false
-        ],
-        [
-          "productId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "version",
-          "text",
-          "",
-          false
-        ],
-        [
-          "build",
-          "text",
-          "",
-          true
-        ],
-        [
-          "changelog",
-          "text",
-          "",
-          true
-        ],
-        [
-          "scanStatus",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "active",
-          "bool",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK FK", false ],
+        [ "productId", "uuid", "FK", false ],
+        [ "version", "text", "", false ],
+        [ "build", "text", "", true ],
+        [ "changelog", "text", "", true ],
+        [ "scanStatus", "enum", "", false ],
+        [ "active", "bool", "", false ]
       ],
       "root": false,
       "agg": "ProductVersion",
@@ -1718,16 +548,9 @@
       "what": "Version/build of a Product: version string, build artifact, changelog, rights scan status. Purchases/licenses point to a specific version.",
       "tone": "amber",
       "domainName": "Marketplace",
-      "x": 2350,
-      "y": 500,
-      "r": 45,
-      "lines": [
-        "ProductVersion"
-      ],
-      "sx": 850,
-      "sy": 480,
-      "tx": 5150,
-      "ty": 380
+      "x": 2350, "y": 500, "r": 45,
+      "lines": ["ProductVersion"],
+      "sx": 850, "sy": 480, "tx": 5150, "ty": 380
     },
     {
       "id": "Build",
@@ -1740,30 +563,10 @@
       "why": "Downloadable/deployable artifact for a ProductVersion.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "productVersionId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "artifactUrl",
-          "text",
-          "",
-          false
-        ],
-        [
-          "checksum",
-          "text",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "productVersionId", "uuid", "FK", false ],
+        [ "artifactUrl", "text", "", false ],
+        [ "checksum", "text", "", false ]
       ],
       "root": false,
       "agg": "ProductVersion",
@@ -1775,16 +578,9 @@
       "what": "Build artifact for a ProductVersion: downloadable URL and checksum.",
       "tone": "amber",
       "domainName": "Marketplace",
-      "x": 2500,
-      "y": 400,
-      "r": 40,
-      "lines": [
-        "Build"
-      ],
-      "sx": 900,
-      "sy": 540,
-      "tx": 5450,
-      "ty": 440
+      "x": 2500, "y": 400, "r": 40,
+      "lines": ["Build"],
+      "sx": 900, "sy": 540, "tx": 5450, "ty": 440
     },
     {
       "id": "Demo",
@@ -1797,36 +593,11 @@
       "why": "Live demo iframe for Marketplace Product, 5-min auto-terminate.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "productId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "sandboxUrl",
-          "text",
-          "",
-          false
-        ],
-        [
-          "allowScripts",
-          "bool",
-          "",
-          false
-        ],
-        [
-          "timeout",
-          "int",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "productId", "uuid", "FK", false ],
+        [ "sandboxUrl", "text", "", false ],
+        [ "allowScripts", "bool", "", false ],
+        [ "timeout", "int", "", false ]
       ],
       "root": false,
       "agg": "Product",
@@ -1838,16 +609,9 @@
       "what": "Live demo iframe for a Product: sandbox URL, script permissions, 5-minute auto-terminate.",
       "tone": "amber",
       "domainName": "Marketplace",
-      "x": 2200,
-      "y": 500,
-      "r": 40,
-      "lines": [
-        "Demo"
-      ],
-      "sx": 800,
-      "sy": 480,
-      "tx": 5000,
-      "ty": 380
+      "x": 2200, "y": 500, "r": 40,
+      "lines": ["Demo"],
+      "sx": 800, "sy": 480, "tx": 5000, "ty": 380
     },
     {
       "id": "License",
@@ -1860,42 +624,12 @@
       "why": "Entitlement for buyer to a ProductVersion/Build with seats and support window.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "orderId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "productVersionId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "licenseKey",
-          "text",
-          "",
-          false
-        ],
-        [
-          "seats",
-          "int",
-          "",
-          false
-        ],
-        [
-          "supportUntil",
-          "ts",
-          "",
-          true
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "orderId", "uuid", "FK", false ],
+        [ "productVersionId", "uuid", "FK", false ],
+        [ "licenseKey", "text", "", false ],
+        [ "seats", "int", "", false ],
+        [ "supportUntil", "ts", "", true ]
       ],
       "root": true,
       "agg": "License",
@@ -1907,16 +641,9 @@
       "what": "License entitlement for buyer: product version, seats, support window. Tied to purchased version; updates per entitlement.",
       "tone": "amber",
       "domainName": "Marketplace",
-      "x": 2200,
-      "y": 900,
-      "r": 50,
-      "lines": [
-        "License"
-      ],
-      "sx": 800,
-      "sy": 360,
-      "tx": 5000,
-      "ty": 260
+      "x": 2200, "y": 900, "r": 50,
+      "lines": ["License"],
+      "sx": 800, "sy": 360, "tx": 5000, "ty": 260
     },
     {
       "id": "PurchaseOrder",
@@ -1929,60 +656,15 @@
       "why": "Marketplace purchase order with lines, currency, VAT, coupon, payment.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "buyerId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "lines",
-          "json",
-          "",
-          false
-        ],
-        [
-          "currency",
-          "text",
-          "",
-          false
-        ],
-        [
-          "total",
-          "decimal",
-          "",
-          false
-        ],
-        [
-          "vat",
-          "decimal",
-          "",
-          true
-        ],
-        [
-          "couponId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "paymentId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "buyerId", "uuid", "FK", false ],
+        [ "lines", "json", "", false ],
+        [ "currency", "text", "", false ],
+        [ "total", "decimal", "", false ],
+        [ "vat", "decimal", "", true ],
+        [ "couponId", "uuid", "FK", true ],
+        [ "paymentId", "uuid", "FK", true ],
+        [ "status", "enum", "", false ]
       ],
       "root": true,
       "agg": "PurchaseOrder",
@@ -1994,16 +676,9 @@
       "what": "Marketplace purchase order: lines, currency, total, VAT, coupon, payment, status.",
       "tone": "amber",
       "domainName": "Marketplace",
-      "x": 2050,
-      "y": 750,
-      "r": 50,
-      "lines": [
-        "PurchaseOrder"
-      ],
-      "sx": 750,
-      "sy": 420,
-      "tx": 4700,
-      "ty": 320
+      "x": 2050, "y": 750, "r": 50,
+      "lines": ["PurchaseOrder"],
+      "sx": 750, "sy": 420, "tx": 4700, "ty": 320
     },
     {
       "id": "DownloadUpdate",
@@ -2016,30 +691,10 @@
       "why": "Library fulfillment: download or update of a licensed ProductVersion.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "licenseId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "version",
-          "text",
-          "",
-          false
-        ],
-        [
-          "downloadedAt",
-          "ts",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "licenseId", "uuid", "FK", false ],
+        [ "version", "text", "", false ],
+        [ "downloadedAt", "ts", "", false ]
       ],
       "root": false,
       "agg": "License",
@@ -2051,16 +706,9 @@
       "what": "Download or update of a licensed ProductVersion within support window.",
       "tone": "amber",
       "domainName": "Marketplace",
-      "x": 2350,
-      "y": 900,
-      "r": 45,
-      "lines": [
-        "DownloadUpdate"
-      ],
-      "sx": 850,
-      "sy": 360,
-      "tx": 5150,
-      "ty": 260
+      "x": 2350, "y": 900, "r": 45,
+      "lines": ["DownloadUpdate"],
+      "sx": 850, "sy": 360, "tx": 5150, "ty": 260
     },
     {
       "id": "SupportTicket",
@@ -2073,36 +721,11 @@
       "why": "Marketplace support entitlement linked to license or purchase.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "licenseId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "purchaseId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "messages",
-          "json",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "licenseId", "uuid", "FK", true ],
+        [ "purchaseId", "uuid", "FK", true ],
+        [ "status", "enum", "", false ],
+        [ "messages", "json", "", false ]
       ],
       "root": true,
       "agg": "SupportTicket",
@@ -2114,166 +737,9 @@
       "what": "Support ticket for Marketplace license/purchase: status, message thread.",
       "tone": "amber",
       "domainName": "Marketplace",
-      "x": 2050,
-      "y": 900,
-      "r": 45,
-      "lines": [
-        "SupportTicket"
-      ],
-      "sx": 750,
-      "sy": 360,
-      "tx": 4700,
-      "ty": 260
-    },
-    {
-      "id": "RFQRequest",
-      "name": "RFQRequest",
-      "label": "Entity",
-      "domain": "products",
-      "module": "marketplace",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Custom request for quote: buyer posts, vendors respond with offers.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "buyerId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "title",
-          "text",
-          "",
-          false
-        ],
-        [
-          "description",
-          "text",
-          "",
-          false
-        ],
-        [
-          "budget",
-          "decimal",
-          "",
-          true
-        ],
-        [
-          "currency",
-          "text",
-          "",
-          false
-        ],
-        [
-          "deadline",
-          "ts",
-          "",
-          false
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ]
-      ],
-      "root": true,
-      "agg": "RFQRequest",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "table",
-      "what": "RFQ (Request for Quote): buyer posts custom request, vendors respond with offers.",
-      "tone": "amber",
-      "domainName": "Marketplace",
-      "x": 1900,
-      "y": 600,
-      "r": 50,
-      "lines": [
-        "RFQRequest"
-      ],
-      "sx": 700,
-      "sy": 420,
-      "tx": 4400,
-      "ty": 320
-    },
-    {
-      "id": "RFQOffer",
-      "name": "RFQOffer",
-      "label": "Entity",
-      "domain": "products",
-      "module": "marketplace",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Vendor response to RFQ with price and terms.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "rfqId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "vendorId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "price",
-          "decimal",
-          "",
-          false
-        ],
-        [
-          "terms",
-          "text",
-          "",
-          false
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ]
-      ],
-      "root": true,
-      "agg": "RFQOffer",
-      "rls": "owner",
-      "keep": "account",
-      "personal": false,
-      "cache": false,
-      "store": "table",
-      "what": "Vendor offer on an RFQ: price, terms, status. One award per RFQ.",
-      "tone": "amber",
-      "domainName": "Marketplace",
-      "x": 1900,
-      "y": 750,
-      "r": 45,
-      "lines": [
-        "RFQOffer"
-      ],
-      "sx": 700,
-      "sy": 420,
-      "tx": 4400,
-      "ty": 320
+      "x": 2050, "y": 900, "r": 45,
+      "lines": ["SupportTicket"],
+      "sx": 750, "sy": 360, "tx": 4700, "ty": 260
     },
     {
       "id": "Kit",
@@ -2286,48 +752,13 @@
       "why": "Composed product referencing multiple Marketplace Products. Inherits from CatalogItem.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK FK",
-          false
-        ],
-        [
-          "name",
-          "text",
-          "",
-          false
-        ],
-        [
-          "brand",
-          "text",
-          "",
-          true
-        ],
-        [
-          "productIds",
-          "uuid[]",
-          "",
-          false
-        ],
-        [
-          "deployedUrl",
-          "text",
-          "",
-          true
-        ],
-        [
-          "version",
-          "text",
-          "",
-          true
-        ],
-        [
-          "ownerId",
-          "uuid",
-          "FK",
-          false
-        ]
+        [ "id", "uuid", "PK FK", false ],
+        [ "name", "text", "", false ],
+        [ "brand", "text", "", true ],
+        [ "productIds", "uuid[]", "", false ],
+        [ "deployedUrl", "text", "", true ],
+        [ "version", "text", "", true ],
+        [ "ownerId", "uuid", "FK", false ]
       ],
       "root": false,
       "agg": "Kit",
@@ -2339,16 +770,9 @@
       "what": "Composed product referencing multiple Marketplace Products: brand, deployed URL, version. Not a new base product unless published as one.",
       "tone": "amber",
       "domainName": "Marketplace",
-      "x": 2350,
-      "y": 750,
-      "r": 45,
-      "lines": [
-        "Kit"
-      ],
-      "sx": 850,
-      "sy": 420,
-      "tx": 5150,
-      "ty": 320
+      "x": 2350, "y": 750, "r": 45,
+      "lines": ["Kit"],
+      "sx": 850, "sy": 420, "tx": 5150, "ty": 320
     },
     {
       "id": "ServiceOrder",
@@ -2361,36 +785,11 @@
       "why": "Fixed-price 'Finish it for me' service order by i-fikra.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "type",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "productIds",
-          "uuid[]",
-          "",
-          true
-        ],
-        [
-          "fixedPrice",
-          "decimal",
-          "",
-          false
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "type", "enum", "", false ],
+        [ "productIds", "uuid[]", "", true ],
+        [ "fixedPrice", "decimal", "", false ],
+        [ "status", "enum", "", false ]
       ],
       "root": true,
       "agg": "ServiceOrder",
@@ -2402,757 +801,9 @@
       "what": "Fixed-price 'Finish it for me' service order by i-fikra for Marketplace products.",
       "tone": "amber",
       "domainName": "Marketplace",
-      "x": 2050,
-      "y": 600,
-      "r": 45,
-      "lines": [
-        "ServiceOrder"
-      ],
-      "sx": 750,
-      "sy": 420,
-      "tx": 4700,
-      "ty": 320
-    },
-    {
-      "id": "CartCheckout",
-      "name": "CartCheckout",
-      "label": "Entity",
-      "domain": "products",
-      "module": "commerce",
-      "kind": "master data (planet)",
-      "change": "new",
-      "why": "Guest can browse; gated action requires sign-in. Shared across divisions.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "userId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "lines",
-          "json",
-          "",
-          false
-        ],
-        [
-          "currency",
-          "text",
-          "",
-          false
-        ],
-        [
-          "couponId",
-          "uuid",
-          "FK",
-          true
-        ]
-      ],
-      "root": true,
-      "agg": "CartCheckout",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "table",
-      "what": "Cart and checkout: lines, currency, coupon. Guest browse allowed; sign-in required for gated actions.",
-      "tone": "info",
-      "domainName": "Commerce",
-      "x": 1500,
-      "y": 1200,
-      "r": 50,
-      "lines": [
-        "CartCheckout"
-      ],
-      "sx": 300,
-      "sy": 300,
-      "tx": 3158,
-      "ty": 100
-    },
-    {
-      "id": "Order",
-      "name": "Order",
-      "label": "Entity",
-      "domain": "products",
-      "module": "commerce",
-      "kind": "master data (planet)",
-      "change": "new",
-      "why": "Unified transaction record for money movement. Separate from Enrollment (learning access).",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "buyerId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "lines",
-          "json",
-          "",
-          false
-        ],
-        [
-          "currency",
-          "text",
-          "",
-          false
-        ],
-        [
-          "total",
-          "decimal",
-          "",
-          false
-        ],
-        [
-          "vat",
-          "decimal",
-          "",
-          true
-        ],
-        [
-          "couponId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "paymentId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "invoiceId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ]
-      ],
-      "root": true,
-      "agg": "Order",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "table",
-      "what": "Order records money; Enrollment records learning access. One payment per order; refund reverses entitlement per policy.",
-      "tone": "info",
-      "domainName": "Commerce",
-      "x": 1700,
-      "y": 1200,
-      "r": 50,
-      "lines": [
-        "Order"
-      ],
-      "sx": 350,
-      "sy": 300,
-      "tx": 3500,
-      "ty": 100
-    },
-    {
-      "id": "Payment",
-      "name": "Payment",
-      "label": "Entity",
-      "domain": "products",
-      "module": "commerce",
-      "kind": "master data (planet)",
-      "change": "new",
-      "why": "Payment method, provider, amount, status. EGP card/wallet/bank; USD card.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "orderId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "enrollmentId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "provider",
-          "text",
-          "",
-          false
-        ],
-        [
-          "method",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "amount",
-          "decimal",
-          "",
-          false
-        ],
-        [
-          "currency",
-          "text",
-          "",
-          false
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ]
-      ],
-      "root": true,
-      "agg": "Payment",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "table",
-      "what": "Payment for order or enrollment: provider, method (card/wallet/bank), amount, currency, status.",
-      "tone": "info",
-      "domainName": "Commerce",
-      "x": 1900,
-      "y": 1200,
-      "r": 50,
-      "lines": [
-        "Payment"
-      ],
-      "sx": 400,
-      "sy": 300,
-      "tx": 3850,
-      "ty": 100
-    },
-    {
-      "id": "Invoice",
-      "name": "Invoice",
-      "label": "Entity",
-      "domain": "products",
-      "module": "commerce",
-      "kind": "master data (planet)",
-      "change": "new",
-      "why": "Required for group/B2B quotes: VAT, buyer details, line items.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "orderId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "vat",
-          "decimal",
-          "",
-          false
-        ],
-        [
-          "buyerDetails",
-          "json",
-          "",
-          false
-        ],
-        [
-          "lineItems",
-          "json",
-          "",
-          false
-        ]
-      ],
-      "root": true,
-      "agg": "Invoice",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "document",
-      "what": "Invoice for order: VAT, buyer details, line items. Required for B2B.",
-      "tone": "info",
-      "domainName": "Commerce",
-      "x": 2100,
-      "y": 1200,
-      "r": 50,
-      "lines": [
-        "Invoice"
-      ],
-      "sx": 450,
-      "sy": 300,
-      "tx": 4200,
-      "ty": 100
-    },
-    {
-      "id": "Wallet",
-      "name": "Wallet",
-      "label": "Entity",
-      "domain": "products",
-      "module": "commerce",
-      "kind": "master data (planet)",
-      "change": "new",
-      "why": "Shared wallet across divisions: EGP and USD balances.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "userId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "balanceEGP",
-          "decimal",
-          "",
-          false
-        ],
-        [
-          "balanceUSD",
-          "decimal",
-          "",
-          false
-        ]
-      ],
-      "root": true,
-      "agg": "Wallet",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "table",
-      "what": "Shared wallet across divisions: EGP and USD balances. Credits can be earned/spent across divisions.",
-      "tone": "info",
-      "domainName": "Commerce",
-      "x": 1500,
-      "y": 1350,
-      "r": 55,
-      "lines": [
-        "Wallet"
-      ],
-      "sx": 300,
-      "sy": 240,
-      "tx": 3158,
-      "ty": 40
-    },
-    {
-      "id": "CreditTransaction",
-      "name": "CreditTransaction",
-      "label": "Entity",
-      "domain": "products",
-      "module": "commerce",
-      "kind": "facts (star)",
-      "change": "new",
-      "why": "Wallet credit movements: earn, spend, transfer, expiry.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "walletId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "type",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "amount",
-          "decimal",
-          "",
-          false
-        ],
-        [
-          "source",
-          "text",
-          "",
-          false
-        ]
-      ],
-      "root": true,
-      "agg": "CreditTransaction",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "log",
-      "what": "Credit transaction: earn/spend/transfer/expiry, amount, source. Balance cannot go negative unless policy allows.",
-      "tone": "info",
-      "domainName": "Commerce",
-      "x": 1700,
-      "y": 1350,
-      "r": 45,
-      "lines": [
-        "CreditTransaction"
-      ],
-      "sx": 350,
-      "sy": 240,
-      "tx": 3500,
-      "ty": 40
-    },
-    {
-      "id": "Coupon",
-      "name": "Coupon",
-      "label": "Entity",
-      "domain": "products",
-      "module": "commerce",
-      "kind": "master data (planet)",
-      "change": "new",
-      "why": "Discount code applicable to order or enrollment.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "code",
-          "text",
-          "",
-          false
-        ],
-        [
-          "scope",
-          "text",
-          "",
-          false
-        ],
-        [
-          "discount",
-          "decimal",
-          "",
-          false
-        ],
-        [
-          "expiry",
-          "ts",
-          "",
-          false
-        ]
-      ],
-      "root": true,
-      "agg": "Coupon",
-      "rls": "public",
-      "keep": "published",
-      "personal": false,
-      "cache": false,
-      "store": "table",
-      "what": "Coupon: code, scope, discount, expiry. Applies to order or enrollment.",
-      "tone": "info",
-      "domainName": "Commerce",
-      "x": 1900,
-      "y": 1350,
-      "r": 45,
-      "lines": [
-        "Coupon"
-      ],
-      "sx": 400,
-      "sy": 240,
-      "tx": 3850,
-      "ty": 40
-    },
-    {
-      "id": "InstallmentPlan",
-      "name": "InstallmentPlan",
-      "label": "Entity",
-      "domain": "products",
-      "module": "commerce",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Installment schedule for track diplomas and high-value programs.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "enrollmentId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "orderId",
-          "uuid",
-          "FK",
-          true
-        ],
-        [
-          "schedule",
-          "json",
-          "",
-          false
-        ],
-        [
-          "provider",
-          "text",
-          "",
-          false
-        ]
-      ],
-      "root": false,
-      "agg": "InstallmentPlan",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "table",
-      "what": "Installment plan for enrollment or order: schedule, provider.",
-      "tone": "info",
-      "domainName": "Commerce",
-      "x": 2100,
-      "y": 1350,
-      "r": 45,
-      "lines": [
-        "InstallmentPlan"
-      ],
-      "sx": 450,
-      "sy": 240,
-      "tx": 4200,
-      "ty": 40
-    },
-    {
-      "id": "Subscription",
-      "name": "Subscription",
-      "label": "Entity",
-      "domain": "products",
-      "module": "commerce",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Academy membership plans: free/plus/pro/business with renewal.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "userId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "plan",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "renewal",
-          "ts",
-          "",
-          true
-        ]
-      ],
-      "root": true,
-      "agg": "Subscription",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "table",
-      "what": "Subscription/membership: plan (free/plus/pro/business), status, renewal date.",
-      "tone": "info",
-      "domainName": "Commerce",
-      "x": 1500,
-      "y": 1500,
-      "r": 50,
-      "lines": [
-        "Subscription"
-      ],
-      "sx": 300,
-      "sy": 180,
-      "tx": 3158,
-      "ty": 100
-    },
-    {
-      "id": "Refund",
-      "name": "Refund",
-      "label": "Entity",
-      "domain": "products",
-      "module": "commerce",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Marketplace 14-day refund; reverses money and revokes/downgrades entitlement.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "orderId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "reason",
-          "text",
-          "",
-          false
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "amount",
-          "decimal",
-          "",
-          false
-        ]
-      ],
-      "root": true,
-      "agg": "Refund",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "table",
-      "what": "Refund: order, reason, status, amount. Reverses money and revokes/downgrades entitlement per policy.",
-      "tone": "info",
-      "domainName": "Commerce",
-      "x": 1700,
-      "y": 1500,
-      "r": 45,
-      "lines": [
-        "Refund"
-      ],
-      "sx": 350,
-      "sy": 180,
-      "tx": 3500,
-      "ty": 100
-    },
-    {
-      "id": "Payout",
-      "name": "Payout",
-      "label": "Entity",
-      "domain": "products",
-      "module": "commerce",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Vendor payout: 15% fee, EGP, periodic.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "vendorId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "period",
-          "text",
-          "",
-          false
-        ],
-        [
-          "amountEGP",
-          "decimal",
-          "",
-          false
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "fee",
-          "decimal",
-          "",
-          false
-        ]
-      ],
-      "root": true,
-      "agg": "Payout",
-      "rls": "staff",
-      "keep": "account",
-      "personal": false,
-      "cache": false,
-      "store": "table",
-      "what": "Vendor payout: period, amount EGP, status, 15% fee.",
-      "tone": "info",
-      "domainName": "Commerce",
-      "x": 1900,
-      "y": 1500,
-      "r": 45,
-      "lines": [
-        "Payout"
-      ],
-      "sx": 400,
-      "sy": 180,
-      "tx": 3850,
-      "ty": 100
+      "x": 2050, "y": 600, "r": 45,
+      "lines": ["ServiceOrder"],
+      "sx": 750, "sy": 420, "tx": 4700, "ty": 320
     },
     {
       "id": "ReviewCase",
@@ -3165,48 +816,13 @@
       "why": "AI prepares checks, human confirms decision on CatalogItem/ProductVersion.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "targetType",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "targetId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "aiChecks",
-          "json",
-          "",
-          true
-        ],
-        [
-          "humanDecision",
-          "enum",
-          "",
-          true
-        ],
-        [
-          "ruleCitation",
-          "text",
-          "",
-          true
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "targetType", "enum", "", false ],
+        [ "targetId", "uuid", "FK", false ],
+        [ "aiChecks", "json", "", true ],
+        [ "humanDecision", "enum", "", true ],
+        [ "ruleCitation", "text", "", true ],
+        [ "status", "enum", "", false ]
       ],
       "root": true,
       "agg": "ReviewCase",
@@ -3218,16 +834,9 @@
       "what": "Review case for governance: target (CatalogItem or ProductVersion), AI checks, human decision, rule citation, status. Human-in-the-loop publishing.",
       "tone": "crimson",
       "domainName": "Governance",
-      "x": 1500,
-      "y": 400,
-      "r": 55,
-      "lines": [
-        "ReviewCase"
-      ],
-      "sx": 300,
-      "sy": 540,
-      "tx": 3158,
-      "ty": 440
+      "x": 1500, "y": 400, "r": 55,
+      "lines": ["ReviewCase"],
+      "sx": 300, "sy": 540, "tx": 3158, "ty": 440
     },
     {
       "id": "RightsScan",
@@ -3240,30 +849,10 @@
       "why": "Vendor-responsible IP scan for ProductVersion; initial scan + human flag.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "productVersionId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "result",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "flags",
-          "json",
-          "",
-          true
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "productVersionId", "uuid", "FK", false ],
+        [ "result", "enum", "", false ],
+        [ "flags", "json", "", true ]
       ],
       "root": true,
       "agg": "RightsScan",
@@ -3275,16 +864,9 @@
       "what": "Rights scan for ProductVersion: result, flags. Vendor responsible; scan + human flag.",
       "tone": "crimson",
       "domainName": "Governance",
-      "x": 1700,
-      "y": 300,
-      "r": 45,
-      "lines": [
-        "RightsScan"
-      ],
-      "sx": 350,
-      "sy": 600,
-      "tx": 3500,
-      "ty": 500
+      "x": 1700, "y": 300, "r": 45,
+      "lines": ["RightsScan"],
+      "sx": 350, "sy": 600, "tx": 3500, "ty": 500
     },
     {
       "id": "ModerationFlag",
@@ -3297,36 +879,11 @@
       "why": "Community/marketplace/academy content flagging.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "target",
-          "text",
-          "",
-          false
-        ],
-        [
-          "reason",
-          "text",
-          "",
-          false
-        ],
-        [
-          "reporter",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "target", "text", "", false ],
+        [ "reason", "text", "", false ],
+        [ "reporter", "uuid", "FK", false ],
+        [ "status", "enum", "", false ]
       ],
       "root": true,
       "agg": "ModerationFlag",
@@ -3338,16 +895,9 @@
       "what": "Moderation flag: target, reason, reporter, status.",
       "tone": "crimson",
       "domainName": "Governance",
-      "x": 1300,
-      "y": 300,
-      "r": 45,
-      "lines": [
-        "ModerationFlag"
-      ],
-      "sx": 250,
-      "sy": 600,
-      "tx": 2800,
-      "ty": 500
+      "x": 1300, "y": 300, "r": 45,
+      "lines": ["ModerationFlag"],
+      "sx": 250, "sy": 600, "tx": 2800, "ty": 500
     },
     {
       "id": "Appeal",
@@ -3360,36 +910,11 @@
       "why": "Takedown/appeal flow for governance decisions.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "caseId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "userId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "reason",
-          "text",
-          "",
-          false
-        ],
-        [
-          "decision",
-          "enum",
-          "",
-          true
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "caseId", "uuid", "FK", false ],
+        [ "userId", "uuid", "FK", false ],
+        [ "reason", "text", "", false ],
+        [ "decision", "enum", "", true ]
       ],
       "root": true,
       "agg": "Appeal",
@@ -3401,16 +926,9 @@
       "what": "Appeal against takedown: case, user, reason, decision.",
       "tone": "crimson",
       "domainName": "Governance",
-      "x": 1300,
-      "y": 500,
-      "r": 45,
-      "lines": [
-        "Appeal"
-      ],
-      "sx": 250,
-      "sy": 480,
-      "tx": 2800,
-      "ty": 380
+      "x": 1300, "y": 500, "r": 45,
+      "lines": ["Appeal"],
+      "sx": 250, "sy": 480, "tx": 2800, "ty": 380
     },
     {
       "id": "AuditEvent",
@@ -3423,36 +941,11 @@
       "why": "Records what/when/who for all domain actions.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "actor",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "action",
-          "text",
-          "",
-          false
-        ],
-        [
-          "target",
-          "text",
-          "",
-          false
-        ],
-        [
-          "timestamp",
-          "ts",
-          "",
-          false
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "actor", "uuid", "FK", false ],
+        [ "action", "text", "", false ],
+        [ "target", "text", "", false ],
+        [ "timestamp", "ts", "", false ]
       ],
       "root": true,
       "agg": "AuditEvent",
@@ -3464,457 +957,29 @@
       "what": "Audit event: actor, action, target, timestamp. Records what/when/who.",
       "tone": "crimson",
       "domainName": "Governance",
-      "x": 1700,
-      "y": 500,
-      "r": 45,
-      "lines": [
-        "AuditEvent"
-      ],
-      "sx": 350,
-      "sy": 480,
-      "tx": 3500,
-      "ty": 380
-    },
-    {
-      "id": "TalentProfile",
-      "name": "TalentProfile",
-      "label": "Entity",
-      "domain": "products",
-      "module": "talents",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Person's talent profile: skills, work items, badges, visibility.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK FK",
-          false
-        ],
-        [
-          "headline",
-          "text",
-          "",
-          true
-        ],
-        [
-          "skills",
-          "json",
-          "",
-          false
-        ],
-        [
-          "workItems",
-          "uuid[]",
-          "",
-          true
-        ],
-        [
-          "badges",
-          "uuid[]",
-          "",
-          true
-        ],
-        [
-          "visibility",
-          "enum",
-          "",
-          false
-        ]
-      ],
-      "root": false,
-      "agg": "TalentProfile",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "document",
-      "what": "Talent profile: headline, skills, work items, badges, visibility.",
-      "tone": "warning",
-      "domainName": "Cross-Division",
-      "x": 800,
-      "y": 1200,
-      "r": 50,
-      "lines": [
-        "TalentProfile"
-      ],
-      "sx": 300,
-      "sy": 300,
-      "tx": 3158,
-      "ty": 200
-    },
-    {
-      "id": "WorkItem",
-      "name": "WorkItem",
-      "label": "Entity",
-      "domain": "products",
-      "module": "talents",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Verified work item (project, repo, demo) with lead verification.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "talentId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "type",
-          "text",
-          "",
-          false
-        ],
-        [
-          "title",
-          "text",
-          "",
-          false
-        ],
-        [
-          "repoUrl",
-          "text",
-          "",
-          true
-        ],
-        [
-          "demoUrl",
-          "text",
-          "",
-          true
-        ],
-        [
-          "leadId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "verifiedAt",
-          "ts",
-          "",
-          true
-        ],
-        [
-          "badgeId",
-          "uuid",
-          "FK",
-          true
-        ]
-      ],
-      "root": true,
-      "agg": "WorkItem",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "document",
-      "what": "Verified work item: type, title, repo/demo URL, lead verification, badge. Certificate can opt-in sync here.",
-      "tone": "warning",
-      "domainName": "Cross-Division",
-      "x": 950,
-      "y": 1200,
-      "r": 50,
-      "lines": [
-        "WorkItem"
-      ],
-      "sx": 400,
-      "sy": 300,
-      "tx": 3650,
-      "ty": 200
-    },
-    {
-      "id": "JobPost",
-      "name": "JobPost",
-      "label": "Entity",
-      "domain": "products",
-      "module": "talents",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Hiring posting: salary range, skills, expiry, featured (paid via credits). Inherits from CatalogItem.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK FK",
-          false
-        ],
-        [
-          "employerId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "title",
-          "text",
-          "",
-          false
-        ],
-        [
-          "salaryMin",
-          "decimal",
-          "",
-          true
-        ],
-        [
-          "salaryMax",
-          "decimal",
-          "",
-          true
-        ],
-        [
-          "currency",
-          "text",
-          "",
-          false
-        ],
-        [
-          "skills",
-          "text[]",
-          "",
-          true
-        ],
-        [
-          "expiry",
-          "ts",
-          "",
-          false
-        ],
-        [
-          "featured",
-          "bool",
-          "",
-          false
-        ]
-      ],
-      "root": false,
-      "agg": "JobPost",
-      "rls": "public",
-      "keep": "published",
-      "personal": false,
-      "cache": false,
-      "store": "table",
-      "what": "Job posting: title, salary range, currency, skills, expiry. Free in Egypt until 2027-03-31; featured posts paid via credits. Talents never pay to apply.",
-      "tone": "warning",
-      "domainName": "Cross-Division",
-      "x": 1100,
-      "y": 1200,
-      "r": 50,
-      "lines": [
-        "JobPost"
-      ],
-      "sx": 500,
-      "sy": 300,
-      "tx": 4200,
-      "ty": 200
-    },
-    {
-      "id": "Application",
-      "name": "Application",
-      "label": "Entity",
-      "domain": "products",
-      "module": "talents",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Talent applies to JobPost; interviews and feedback tracked.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "jobId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "talentId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "interviews",
-          "json",
-          "",
-          true
-        ],
-        [
-          "feedback",
-          "text",
-          "",
-          true
-        ]
-      ],
-      "root": true,
-      "agg": "Application",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "table",
-      "what": "Application to job post: status, interviews, feedback. Talents never pay to apply.",
-      "tone": "warning",
-      "domainName": "Cross-Division",
-      "x": 1250,
-      "y": 1200,
-      "r": 45,
-      "lines": [
-        "Application"
-      ],
-      "sx": 550,
-      "sy": 300,
-      "tx": 4550,
-      "ty": 200
-    },
-    {
-      "id": "Internship",
-      "name": "Internship",
-      "label": "Entity",
-      "domain": "products",
-      "module": "talents",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Labour Law 14/2025 compliant internship with learning plan, stipend, mentor.",
-      "was": "",
-      "props": [
-        [
-          "id",
-          "uuid",
-          "PK FK",
-          false
-        ],
-        [
-          "employerId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "learningPlan",
-          "text",
-          "",
-          false
-        ],
-        [
-          "stipend",
-          "decimal",
-          "",
-          true
-        ],
-        [
-          "mentorId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "complianceDoc",
-          "text",
-          "",
-          true
-        ]
-      ],
-      "root": false,
-      "agg": "Internship",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "document",
-      "what": "Internship: learning plan, stipend, mentor, Labour Law 14/2025 compliance doc.",
-      "tone": "warning",
-      "domainName": "Cross-Division",
-      "x": 950,
-      "y": 1350,
-      "r": 45,
-      "lines": [
-        "Internship"
-      ],
-      "sx": 400,
-      "sy": 240,
-      "tx": 3650,
-      "ty": 100
+      "x": 1700, "y": 500, "r": 45,
+      "lines": ["AuditEvent"],
+      "sx": 350, "sy": 480, "tx": 3500, "ty": 380
     },
     {
       "id": "WorkspaceBooking",
       "name": "WorkspaceBooking",
       "label": "Entity",
       "domain": "products",
-      "module": "community",
+      "module": "booking",
       "kind": "detail of one master (moon)",
       "change": "new",
       "why": "Desk/room booking: resource type, schedule, price, QR check-in. Inherits from CatalogItem.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK FK",
-          false
-        ],
-        [
-          "resourceType",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "userId",
-          "uuid",
-          "FK",
-          false
-        ],
-        [
-          "startsAt",
-          "ts",
-          "",
-          false
-        ],
-        [
-          "endsAt",
-          "ts",
-          "",
-          false
-        ],
-        [
-          "price",
-          "decimal",
-          "",
-          true
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "qrCode",
-          "text",
-          "",
-          true
-        ]
+        [ "id", "uuid", "PK FK", false ],
+        [ "resourceType", "enum", "", false ],
+        [ "userId", "uuid", "FK", false ],
+        [ "startsAt", "ts", "", false ],
+        [ "endsAt", "ts", "", false ],
+        [ "price", "decimal", "", true ],
+        [ "status", "enum", "", false ],
+        [ "qrCode", "text", "", true ]
       ],
       "root": false,
       "agg": "WorkspaceBooking",
@@ -3925,71 +990,29 @@
       "store": "table",
       "what": "Desk/room booking: resource type, time slot, price, QR check-in. Shared calendar with Academy live/onsite sessions.",
       "tone": "warning",
-      "domainName": "Cross-Division",
-      "x": 650,
-      "y": 1200,
-      "r": 50,
-      "lines": [
-        "WorkspaceBooking"
-      ],
-      "sx": 250,
-      "sy": 300,
-      "tx": 2800,
-      "ty": 200
+      "domainName": "Booking",
+      "x": 650, "y": 1200, "r": 50,
+      "lines": ["WorkspaceBooking"],
+      "sx": 250, "sy": 300, "tx": 2800, "ty": 200
     },
     {
       "id": "Event",
       "name": "Event",
       "label": "Entity",
       "domain": "products",
-      "module": "community",
+      "module": "booking",
       "kind": "detail of one master (moon)",
       "change": "new",
       "why": "Community event: format, venue, capacity, RSVP, price.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "title",
-          "text",
-          "",
-          false
-        ],
-        [
-          "format",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "venue",
-          "text",
-          "",
-          false
-        ],
-        [
-          "startsAt",
-          "ts",
-          "",
-          false
-        ],
-        [
-          "capacity",
-          "int",
-          "",
-          false
-        ],
-        [
-          "price",
-          "decimal",
-          "",
-          true
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "title", "text", "", false ],
+        [ "format", "enum", "", false ],
+        [ "venue", "text", "", false ],
+        [ "startsAt", "ts", "", false ],
+        [ "capacity", "int", "", false ],
+        [ "price", "decimal", "", true ]
       ],
       "root": true,
       "agg": "Event",
@@ -4000,65 +1023,28 @@
       "store": "table",
       "what": "Community event: title, format, venue, start time, capacity, price.",
       "tone": "warning",
-      "domainName": "Cross-Division",
-      "x": 650,
-      "y": 1350,
-      "r": 45,
-      "lines": [
-        "Event"
-      ],
-      "sx": 250,
-      "sy": 240,
-      "tx": 2800,
-      "ty": 100
+      "domainName": "Booking",
+      "x": 650, "y": 1350, "r": 45,
+      "lines": ["Event"],
+      "sx": 250, "sy": 240, "tx": 2800, "ty": 100
     },
     {
       "id": "Challenge",
       "name": "Challenge",
       "label": "Entity",
       "domain": "products",
-      "module": "community",
+      "module": "booking",
       "kind": "detail of one master (moon)",
       "change": "new",
       "why": "Hackathon/skill challenge: prizes, submissions, judges.",
       "was": "",
       "props": [
-        [
-          "id",
-          "uuid",
-          "PK",
-          false
-        ],
-        [
-          "type",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "startsAt",
-          "ts",
-          "",
-          false
-        ],
-        [
-          "prizes",
-          "json",
-          "",
-          true
-        ],
-        [
-          "submissions",
-          "uuid[]",
-          "",
-          true
-        ],
-        [
-          "judges",
-          "uuid[]",
-          "",
-          true
-        ]
+        [ "id", "uuid", "PK", false ],
+        [ "type", "enum", "", false ],
+        [ "startsAt", "ts", "", false ],
+        [ "prizes", "json", "", true ],
+        [ "submissions", "uuid[]", "", true ],
+        [ "judges", "uuid[]", "", true ]
       ],
       "root": true,
       "agg": "Challenge",
@@ -4069,656 +1055,59 @@
       "store": "table",
       "what": "Challenge/hackathon: type, start time, prizes, submissions, judges.",
       "tone": "warning",
-      "domainName": "Cross-Division",
-      "x": 800,
-      "y": 1350,
-      "r": 45,
-      "lines": [
-        "Challenge"
-      ],
-      "sx": 300,
-      "sy": 240,
-      "tx": 3158,
-      "ty": 100
+      "domainName": "Booking",
+      "x": 800, "y": 1350, "r": 45,
+      "lines": ["Challenge"],
+      "sx": 300, "sy": 240, "tx": 3158, "ty": 100
     }
   ],
   "edges": [
-    {
-      "s": "CatalogItem",
-      "t": "CatalogOffer",
-      "type": "hasOffer",
-      "cross": false,
-      "table": "CatalogOffer",
-      "key": "itemId",
-      "target": "CatalogItem",
-      "what": "has commercial offer"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Category",
-      "type": "categorizedBy",
-      "cross": false,
-      "table": "Category",
-      "key": "id",
-      "target": "Category",
-      "what": "categorized by"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "MediaAsset",
-      "type": "hasMedia",
-      "cross": false,
-      "table": "MediaAsset",
-      "key": "itemId",
-      "target": "CatalogItem",
-      "what": "has media assets"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "ReviewRating",
-      "type": "hasReview",
-      "cross": false,
-      "table": "ReviewRating",
-      "key": "itemId",
-      "target": "CatalogItem",
-      "what": "has reviews"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Consent",
-      "type": "requiresConsent",
-      "cross": false,
-      "table": "Consent",
-      "key": "userId",
-      "target": "User",
-      "what": "requires consent before enroll/teach/publish",
-      "note": "References User from Identity context"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Course",
-      "type": "inherits",
-      "cross": false,
-      "what": "Course inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Program",
-      "type": "inherits",
-      "cross": false,
-      "what": "Program inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Path",
-      "type": "inherits",
-      "cross": false,
-      "what": "Path inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Cohort",
-      "type": "inherits",
-      "cross": false,
-      "what": "Cohort inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "LiveSession",
-      "type": "inherits",
-      "cross": false,
-      "what": "LiveSession inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "OnsiteSession",
-      "type": "inherits",
-      "cross": false,
-      "what": "OnsiteSession inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Enrollment",
-      "type": "inherits",
-      "cross": false,
-      "what": "Enrollment inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Certificate",
-      "type": "inherits",
-      "cross": false,
-      "what": "Certificate inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Badge",
-      "type": "inherits",
-      "cross": false,
-      "what": "Badge inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Product",
-      "type": "inherits",
-      "cross": false,
-      "what": "Product inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "ProductVersion",
-      "type": "inherits",
-      "cross": false,
-      "what": "ProductVersion inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Build",
-      "type": "inherits",
-      "cross": false,
-      "what": "Build inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Demo",
-      "type": "inherits",
-      "cross": false,
-      "what": "Demo inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "License",
-      "type": "inherits",
-      "cross": false,
-      "what": "License inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "PurchaseOrder",
-      "type": "inherits",
-      "cross": false,
-      "what": "PurchaseOrder inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "DownloadUpdate",
-      "type": "inherits",
-      "cross": false,
-      "what": "DownloadUpdate inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "SupportTicket",
-      "type": "inherits",
-      "cross": false,
-      "what": "SupportTicket inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "RFQRequest",
-      "type": "inherits",
-      "cross": false,
-      "what": "RFQRequest inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "RFQOffer",
-      "type": "inherits",
-      "cross": false,
-      "what": "RFQOffer inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Kit",
-      "type": "inherits",
-      "cross": false,
-      "what": "Kit inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "ServiceOrder",
-      "type": "inherits",
-      "cross": false,
-      "what": "ServiceOrder inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "JobPost",
-      "type": "inherits",
-      "cross": false,
-      "what": "JobPost inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Application",
-      "type": "inherits",
-      "cross": false,
-      "what": "Application inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Internship",
-      "type": "inherits",
-      "cross": false,
-      "what": "Internship inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "WorkspaceBooking",
-      "type": "inherits",
-      "cross": false,
-      "what": "WorkspaceBooking inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Event",
-      "type": "inherits",
-      "cross": false,
-      "what": "Event inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "Challenge",
-      "type": "inherits",
-      "cross": false,
-      "what": "Challenge inherits from CatalogItem (abstract base)"
-    },
-    {
-      "s": "Course",
-      "t": "Module",
-      "type": "hasModule",
-      "cross": false,
-      "table": "Module",
-      "key": "courseId",
-      "target": "Course",
-      "what": "has module"
-    },
-    {
-      "s": "Module",
-      "t": "Lesson",
-      "type": "hasLesson",
-      "cross": false,
-      "table": "Lesson",
-      "key": "moduleId",
-      "target": "Module",
-      "what": "has lesson"
-    },
-    {
-      "s": "Course",
-      "t": "Assessment",
-      "type": "hasAssessment",
-      "cross": false,
-      "what": "has assessment"
-    },
-    {
-      "s": "Course",
-      "t": "Project",
-      "type": "hasProject",
-      "cross": false,
-      "table": "Project",
-      "key": "courseId",
-      "target": "Course",
-      "what": "has project"
-    },
-    {
-      "s": "Program",
-      "t": "Course",
-      "type": "composes",
-      "cross": false,
-      "what": "Program composes multiple Courses"
-    },
-    {
-      "s": "Path",
-      "t": "Course",
-      "type": "hasStep",
-      "cross": false,
-      "what": "Path has ordered Course steps"
-    },
-    {
-      "s": "Path",
-      "t": "Program",
-      "type": "hasStep",
-      "cross": false,
-      "what": "Path has ordered Program steps"
-    },
-    {
-      "s": "Course",
-      "t": "Cohort",
-      "type": "hasCohort",
-      "cross": false,
-      "table": "Cohort",
-      "key": "courseId",
-      "target": "Course",
-      "what": "has cohort"
-    },
-    {
-      "s": "Program",
-      "t": "Cohort",
-      "type": "hasCohort",
-      "cross": false,
-      "table": "Cohort",
-      "key": "programId",
-      "target": "Program",
-      "what": "has cohort"
-    },
-    {
-      "s": "Cohort",
-      "t": "LiveSession",
-      "type": "hasSession",
-      "cross": false,
-      "table": "LiveSession",
-      "key": "cohortId",
-      "target": "Cohort",
-      "what": "has live session"
-    },
-    {
-      "s": "Cohort",
-      "t": "OnsiteSession",
-      "type": "hasSession",
-      "cross": false,
-      "table": "OnsiteSession",
-      "key": "cohortId",
-      "target": "Cohort",
-      "what": "has onsite session"
-    },
-    {
-      "s": "CatalogOffer",
-      "t": "Order",
-      "type": "soldVia",
-      "cross": false,
-      "table": "Order",
-      "key": "offerId",
-      "target": "CatalogOffer",
-      "what": "sold via"
-    },
-    {
-      "s": "CatalogOffer",
-      "t": "Enrollment",
-      "type": "grantsAccess",
-      "cross": false,
-      "table": "Enrollment",
-      "key": "offerId",
-      "target": "Enrollment",
-      "what": "grants access to"
-    },
-    {
-      "s": "Order",
-      "t": "Payment",
-      "type": "paidBy",
-      "cross": false,
-      "table": "Payment",
-      "key": "orderId",
-      "target": "Order",
-      "what": "paid by"
-    },
-    {
-      "s": "Order",
-      "t": "Invoice",
-      "type": "invoicedBy",
-      "cross": false,
-      "table": "Invoice",
-      "key": "orderId",
-      "target": "Order",
-      "what": "invoiced by"
-    },
-    {
-      "s": "Order",
-      "t": "Coupon",
-      "type": "discountedBy",
-      "cross": false,
-      "table": "Coupon",
-      "key": "couponId",
-      "target": "Coupon",
-      "what": "discounted by"
-    },
-    {
-      "s": "Order",
-      "t": "Refund",
-      "type": "refundedBy",
-      "cross": false,
-      "table": "Refund",
-      "key": "orderId",
-      "target": "Order",
-      "what": "refunded by"
-    },
-    {
-      "s": "Order",
-      "t": "License",
-      "type": "grantsLicense",
-      "cross": false,
-      "table": "License",
-      "key": "orderId",
-      "target": "License",
-      "what": "grants license"
-    },
-    {
-      "s": "Order",
-      "t": "Enrollment",
-      "type": "grantsEnrollment",
-      "cross": false,
-      "table": "Enrollment",
-      "key": "paymentId",
-      "target": "Enrollment",
-      "what": "grants enrollment"
-    },
-    {
-      "s": "Enrollment",
-      "t": "Progress",
-      "type": "tracksProgress",
-      "cross": false,
-      "table": "Progress",
-      "key": "enrollmentId",
-      "target": "Enrollment",
-      "what": "tracks progress"
-    },
-    {
-      "s": "Enrollment",
-      "t": "Certificate",
-      "type": "earnsCertificate",
-      "cross": false,
-      "table": "Certificate",
-      "key": "enrollmentId",
-      "target": "Enrollment",
-      "what": "earns certificate"
-    },
-    {
-      "s": "Enrollment",
-      "t": "Badge",
-      "type": "earnsBadge",
-      "cross": false,
-      "table": "Badge",
-      "key": "userId",
-      "target": "User",
-      "what": "earns badge",
-      "note": "References User from Identity context"
-    },
-    {
-      "s": "Product",
-      "t": "ProductVersion",
-      "type": "hasVersion",
-      "cross": false,
-      "table": "ProductVersion",
-      "key": "productId",
-      "target": "Product",
-      "what": "has version"
-    },
-    {
-      "s": "ProductVersion",
-      "t": "Build",
-      "type": "hasBuild",
-      "cross": false,
-      "table": "Build",
-      "key": "productVersionId",
-      "target": "ProductVersion",
-      "what": "has build"
-    },
-    {
-      "s": "Product",
-      "t": "Demo",
-      "type": "hasDemo",
-      "cross": false,
-      "table": "Demo",
-      "key": "productId",
-      "target": "Product",
-      "what": "has demo"
-    },
-    {
-      "s": "ProductVersion",
-      "t": "License",
-      "type": "licensedBy",
-      "cross": false,
-      "table": "License",
-      "key": "productVersionId",
-      "target": "ProductVersion",
-      "what": "licensed by"
-    },
-    {
-      "s": "License",
-      "t": "DownloadUpdate",
-      "type": "enablesDownload",
-      "cross": false,
-      "table": "DownloadUpdate",
-      "key": "licenseId",
-      "target": "License",
-      "what": "enables download"
-    },
-    {
-      "s": "License",
-      "t": "SupportTicket",
-      "type": "hasSupport",
-      "cross": false,
-      "table": "SupportTicket",
-      "key": "licenseId",
-      "target": "License",
-      "what": "has support"
-    },
-    {
-      "s": "PurchaseOrder",
-      "t": "License",
-      "type": "grantsLicense",
-      "cross": false,
-      "table": "License",
-      "key": "orderId",
-      "target": "PurchaseOrder",
-      "what": "grants license"
-    },
-    {
-      "s": "Product",
-      "t": "Kit",
-      "type": "composes",
-      "cross": false,
-      "what": "Kit composes multiple Products"
-    },
-    {
-      "s": "RFQRequest",
-      "t": "RFQOffer",
-      "type": "receivesOffer",
-      "cross": false,
-      "table": "RFQOffer",
-      "key": "rfqId",
-      "target": "RFQRequest",
-      "what": "receives offer"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "ReviewCase",
-      "type": "governedBy",
-      "cross": true,
-      "table": "ReviewCase",
-      "key": "targetId",
-      "target": "CatalogItem",
-      "what": "governed by"
-    },
-    {
-      "s": "ProductVersion",
-      "t": "ReviewCase",
-      "type": "scannedBy",
-      "cross": true,
-      "table": "ReviewCase",
-      "key": "targetId",
-      "target": "ProductVersion",
-      "what": "scanned by"
-    },
-    {
-      "s": "ProductVersion",
-      "t": "RightsScan",
-      "type": "hasRightsScan",
-      "cross": true,
-      "table": "RightsScan",
-      "key": "productVersionId",
-      "target": "ProductVersion",
-      "what": "has rights scan"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "ModerationFlag",
-      "type": "flaggedBy",
-      "cross": true,
-      "table": "ModerationFlag",
-      "key": "target",
-      "target": "CatalogItem",
-      "what": "flagged by"
-    },
-    {
-      "s": "ReviewCase",
-      "t": "Appeal",
-      "type": "appealedBy",
-      "cross": false,
-      "table": "Appeal",
-      "key": "caseId",
-      "target": "ReviewCase",
-      "what": "appealed by"
-    },
-    {
-      "s": "CatalogItem",
-      "t": "AuditEvent",
-      "type": "auditedBy",
-      "cross": true,
-      "table": "AuditEvent",
-      "key": "target",
-      "target": "CatalogItem",
-      "what": "audited by"
-    },
-    {
-      "s": "Certificate",
-      "t": "WorkItem",
-      "type": "syncsTo",
-      "cross": true,
-      "what": "Certificate opt-in sync to Talents WorkItem"
-    },
-    {
-      "s": "Badge",
-      "t": "WorkItem",
-      "type": "syncsTo",
-      "cross": true,
-      "what": "Badge opt-in sync to Talents WorkItem"
-    },
-    {
-      "s": "JobPost",
-      "t": "Application",
-      "type": "receivesApplication",
-      "cross": false,
-      "table": "Application",
-      "key": "jobId",
-      "target": "JobPost",
-      "what": "receives application"
-    },
-    {
-      "s": "WorkspaceBooking",
-      "t": "LiveSession",
-      "type": "sharesCalendarWith",
-      "cross": true,
-      "what": "Shared Alexandria calendar with Academy live/onsite sessions"
-    },
-    {
-      "s": "Wallet",
-      "t": "CreditTransaction",
-      "type": "hasTransaction",
-      "cross": false,
-      "table": "CreditTransaction",
-      "key": "walletId",
-      "target": "Wallet",
-      "what": "has transaction"
-    }
+    { "s": "CatalogItem", "t": "CatalogOffer", "type": "hasOffer", "cross": false, "table": "CatalogOffer", "key": "itemId", "target": "CatalogItem", "what": "has commercial offer" },
+    { "s": "CatalogItem", "t": "Course", "type": "inherits", "cross": false, "what": "Course inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "Program", "type": "inherits", "cross": false, "what": "Program inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "Path", "type": "inherits", "cross": false, "what": "Path inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "Cohort", "type": "inherits", "cross": false, "what": "Cohort inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "LiveSession", "type": "inherits", "cross": false, "what": "LiveSession inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "OnsiteSession", "type": "inherits", "cross": false, "what": "OnsiteSession inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "Certificate", "type": "inherits", "cross": false, "what": "Certificate inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "Product", "type": "inherits", "cross": false, "what": "Product inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "ProductVersion", "type": "inherits", "cross": false, "what": "ProductVersion inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "Build", "type": "inherits", "cross": false, "what": "Build inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "Demo", "type": "inherits", "cross": false, "what": "Demo inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "License", "type": "inherits", "cross": false, "what": "License inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "PurchaseOrder", "type": "inherits", "cross": false, "what": "PurchaseOrder inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "DownloadUpdate", "type": "inherits", "cross": false, "what": "DownloadUpdate inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "SupportTicket", "type": "inherits", "cross": false, "what": "SupportTicket inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "Kit", "type": "inherits", "cross": false, "what": "Kit inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "ServiceOrder", "type": "inherits", "cross": false, "what": "ServiceOrder inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "WorkspaceBooking", "type": "inherits", "cross": false, "what": "WorkspaceBooking inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "Event", "type": "inherits", "cross": false, "what": "Event inherits from CatalogItem (abstract base)" },
+    { "s": "CatalogItem", "t": "Challenge", "type": "inherits", "cross": false, "what": "Challenge inherits from CatalogItem (abstract base)" },
+    { "s": "Course", "t": "Module", "type": "hasModule", "cross": false, "table": "Module", "key": "courseId", "target": "Course", "what": "has module" },
+    { "s": "Module", "t": "Lesson", "type": "hasLesson", "cross": false, "table": "Lesson", "key": "moduleId", "target": "Module", "what": "has lesson" },
+    { "s": "Course", "t": "Assessment", "type": "hasAssessment", "cross": false, "what": "has assessment" },
+    { "s": "Course", "t": "Project", "type": "hasProject", "cross": false, "table": "Project", "key": "courseId", "target": "Course", "what": "has project" },
+    { "s": "Program", "t": "Course", "type": "composes", "cross": false, "what": "Program composes multiple Courses" },
+    { "s": "Path", "t": "Course", "type": "hasStep", "cross": false, "what": "Path has ordered Course steps" },
+    { "s": "Path", "t": "Program", "type": "hasStep", "cross": false, "what": "Path has ordered Program steps" },
+    { "s": "Course", "t": "Cohort", "type": "hasCohort", "cross": false, "table": "Cohort", "key": "courseId", "target": "Course", "what": "has cohort" },
+    { "s": "Program", "t": "Cohort", "type": "hasCohort", "cross": false, "table": "Cohort", "key": "programId", "target": "Program", "what": "has cohort" },
+    { "s": "Cohort", "t": "LiveSession", "type": "hasSession", "cross": false, "table": "LiveSession", "key": "cohortId", "target": "Cohort", "what": "has live session" },
+    { "s": "Cohort", "t": "OnsiteSession", "type": "hasSession", "cross": false, "table": "OnsiteSession", "key": "cohortId", "target": "Cohort", "what": "has onsite session" },
+    { "s": "Product", "t": "ProductVersion", "type": "hasVersion", "cross": false, "table": "ProductVersion", "key": "productId", "target": "Product", "what": "has version" },
+    { "s": "ProductVersion", "t": "Build", "type": "hasBuild", "cross": false, "table": "Build", "key": "productVersionId", "target": "ProductVersion", "what": "has build" },
+    { "s": "Product", "t": "Demo", "type": "hasDemo", "cross": false, "table": "Demo", "key": "productId", "target": "Product", "what": "has demo" },
+    { "s": "ProductVersion", "t": "License", "type": "licensedBy", "cross": false, "table": "License", "key": "productVersionId", "target": "ProductVersion", "what": "licensed by" },
+    { "s": "License", "t": "DownloadUpdate", "type": "enablesDownload", "cross": false, "table": "DownloadUpdate", "key": "licenseId", "target": "License", "what": "enables download" },
+    { "s": "License", "t": "SupportTicket", "type": "hasSupport", "cross": false, "table": "SupportTicket", "key": "licenseId", "target": "License", "what": "has support" },
+    { "s": "PurchaseOrder", "t": "License", "type": "grantsLicense", "cross": false, "table": "License", "key": "orderId", "target": "PurchaseOrder", "what": "grants license" },
+    { "s": "Product", "t": "Kit", "type": "composes", "cross": false, "what": "Kit composes multiple Products" },
+    { "s": "CatalogItem", "t": "ReviewCase", "type": "governedBy", "cross": true, "table": "ReviewCase", "key": "targetId", "target": "CatalogItem", "what": "governed by" },
+    { "s": "ProductVersion", "t": "ReviewCase", "type": "scannedBy", "cross": true, "table": "ReviewCase", "key": "targetId", "target": "ProductVersion", "what": "scanned by" },
+    { "s": "ProductVersion", "t": "RightsScan", "type": "hasRightsScan", "cross": true, "table": "RightsScan", "key": "productVersionId", "target": "ProductVersion", "what": "has rights scan" },
+    { "s": "CatalogItem", "t": "ModerationFlag", "type": "flaggedBy", "cross": true, "table": "ModerationFlag", "key": "target", "target": "CatalogItem", "what": "flagged by" },
+    { "s": "ReviewCase", "t": "Appeal", "type": "appealedBy", "cross": false, "table": "Appeal", "key": "caseId", "target": "ReviewCase", "what": "appealed by" },
+    { "s": "CatalogItem", "t": "AuditEvent", "type": "auditedBy", "cross": true, "table": "AuditEvent", "key": "target", "target": "CatalogItem", "what": "audited by" },
+    { "s": "WorkspaceBooking", "t": "LiveSession", "type": "sharesCalendarWith", "cross": true, "what": "Shared Alexandria calendar with Academy live/onsite sessions" }
   ]
 }
