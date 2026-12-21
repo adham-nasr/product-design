@@ -9,7 +9,7 @@ const zlib = require('zlib');
 const path = require('path');
 
 // Paths
-const DBML_PATH = path.join(__dirname, '..', 'new_design3.dbml');
+const DBML_PATH = path.join(__dirname, '..', 'new_design4.dbml');
 const PRODUCT_GRAPH_PATH = path.join(__dirname, 'product-graph.json');
 const IAM_HTML_PATH = path.join(__dirname, '..', 'iam-html.html');
 const IAM_CSS_PATH = path.join(__dirname, '..', 'iam-css.css');
@@ -262,7 +262,7 @@ function createProductGraph(dbml) {
       }
     },
     changes: [
-      'Generated from new_design3.dbml; each node represents a DBML table.',
+      'Generated from new_design4.dbml; each node represents a DBML table.',
       'Edges represent explicit DBML foreign-key references; shared-primary-key references are shown as subtype relationships.'
     ],
     presets: [

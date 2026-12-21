@@ -28,7 +28,7 @@
     }
   },
   "changes": [
-    "Generated from new_design3.dbml; each node represents a DBML table.",
+    "Generated from new_design4.dbml; each node represents a DBML table.",
     "Edges represent explicit DBML foreign-key references; shared-primary-key references are shown as subtype relationships."
   ],
   "presets": [
@@ -143,7 +143,7 @@
       "tone": "",
       "domainName": "Product",
       "x": 1485,
-      "y": 500,
+      "y": 415,
       "r": 60,
       "lines": [
         "Product",
@@ -152,7 +152,7 @@
       "sx": 250,
       "sy": 300,
       "tx": 400,
-      "ty": 1400
+      "ty": 1315
     },
     {
       "id": "product.feature",
@@ -172,21 +172,9 @@
           false
         ],
         [
-          "product_id",
-          "uuid",
-          "FK UK",
-          false
-        ],
-        [
-          "position",
-          "int",
-          "UK",
-          false
-        ],
-        [
           "title",
           "text",
-          "",
+          "UK",
           false
         ],
         [
@@ -207,13 +195,65 @@
       "tone": "",
       "domainName": "Product",
       "x": 1695,
-      "y": 500,
+      "y": 415,
       "r": 40,
       "lines": [
         "Product",
         "Feature"
       ],
       "sx": 460,
+      "sy": 300,
+      "tx": 400,
+      "ty": 1485
+    },
+    {
+      "id": "product.product_feature",
+      "name": "product.product_feature",
+      "label": "Entity",
+      "domain": "products",
+      "module": "product",
+      "kind": "detail of one master (moon)",
+      "change": "new",
+      "why": "DBML table product.product_feature.",
+      "was": "",
+      "props": [
+        [
+          "product_id",
+          "uuid",
+          "PK FK UK",
+          false
+        ],
+        [
+          "feature_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "position",
+          "int",
+          "UK",
+          false
+        ]
+      ],
+      "root": false,
+      "agg": "product",
+      "rls": "unspecified",
+      "keep": "unspecified",
+      "personal": false,
+      "cache": false,
+      "store": "table",
+      "what": "Product Product Feature",
+      "tone": "",
+      "domainName": "Product",
+      "x": 1905,
+      "y": 415,
+      "r": 40,
+      "lines": [
+        "Product",
+        "Product Feature"
+      ],
+      "sx": 670,
       "sy": 300,
       "tx": 820,
       "ty": 465
@@ -252,14 +292,14 @@
       "what": "Product Product Category",
       "tone": "",
       "domainName": "Product",
-      "x": 1905,
-      "y": 500,
+      "x": 2115,
+      "y": 415,
       "r": 40,
       "lines": [
         "Product",
         "Product Category"
       ],
-      "sx": 670,
+      "sx": 880,
       "sy": 300,
       "tx": 820,
       "ty": 635
@@ -298,15 +338,15 @@
       "what": "Product Product Tag",
       "tone": "",
       "domainName": "Product",
-      "x": 2115,
-      "y": 500,
+      "x": 1485,
+      "y": 585,
       "r": 40,
       "lines": [
         "Product",
         "Product Tag"
       ],
-      "sx": 880,
-      "sy": 300,
+      "sx": 250,
+      "sy": 470,
       "tx": 820,
       "ty": 805
     },
@@ -418,7 +458,7 @@
       "sx": 1220,
       "sy": 300,
       "tx": 1240,
-      "ty": 40
+      "ty": 125
     },
     {
       "id": "learning.lesson",
@@ -604,7 +644,7 @@
       "sx": 1010,
       "sy": 470,
       "tx": 1240,
-      "ty": 210
+      "ty": 295
     },
     {
       "id": "learning.path",
@@ -702,7 +742,7 @@
       "sx": 1430,
       "sy": 470,
       "tx": 1240,
-      "ty": 380
+      "ty": 465
     },
     {
       "id": "learning.live_session",
@@ -772,7 +812,7 @@
       "sx": 1640,
       "sy": 470,
       "tx": 1240,
-      "ty": 550
+      "ty": 635
     },
     {
       "id": "learning.onsite_session",
@@ -836,7 +876,7 @@
       "sx": 1010,
       "sy": 640,
       "tx": 1240,
-      "ty": 720
+      "ty": 805
     },
     {
       "id": "learning.certificate_award",
@@ -944,6 +984,12 @@
           true
         ],
         [
+          "rights_holder",
+          "text",
+          "",
+          true
+        ],
+        [
           "rights_verified",
           "bool",
           "",
@@ -1030,12 +1076,6 @@
           "json",
           "",
           true
-        ],
-        [
-          "rights_holder",
-          "text",
-          "",
-          true
         ]
       ],
       "root": false,
@@ -1058,7 +1098,7 @@
       "sx": 1980,
       "sy": 300,
       "tx": 1240,
-      "ty": 890
+      "ty": 975
     },
     {
       "id": "library.paper",
@@ -1128,7 +1168,7 @@
       "sx": 2190,
       "sy": 300,
       "tx": 1240,
-      "ty": 1060
+      "ty": 1145
     },
     {
       "id": "library.article",
@@ -1160,12 +1200,6 @@
           true
         ],
         [
-          "toc",
-          "json",
-          "",
-          true
-        ],
-        [
           "external_link",
           "text",
           "",
@@ -1192,7 +1226,7 @@
       "sx": 2400,
       "sy": 300,
       "tx": 1240,
-      "ty": 1230
+      "ty": 1315
     },
     {
       "id": "library.video",
@@ -1220,18 +1254,6 @@
         [
           "duration_sec",
           "int",
-          "",
-          false
-        ],
-        [
-          "captions_ar",
-          "bool",
-          "",
-          false
-        ],
-        [
-          "captions_en",
-          "bool",
           "",
           false
         ],
@@ -1268,7 +1290,7 @@
       "sx": 1770,
       "sy": 470,
       "tx": 1240,
-      "ty": 1400
+      "ty": 1485
     },
     {
       "id": "library.visual",
@@ -1320,7 +1342,7 @@
       "sx": 1980,
       "sy": 470,
       "tx": 1240,
-      "ty": 1570
+      "ty": 1655
     },
     {
       "id": "library.audio",
@@ -1384,7 +1406,7 @@
       "sx": 2190,
       "sy": 470,
       "tx": 1240,
-      "ty": 1740
+      "ty": 1825
     },
     {
       "id": "library.item_related",
@@ -1430,7 +1452,7 @@
       "sx": 2400,
       "sy": 470,
       "tx": 1240,
-      "ty": 1910
+      "ty": 1995
     },
     {
       "id": "marketplace.product",
@@ -1491,7 +1513,7 @@
       "tone": "amber",
       "domainName": "Marketplace",
       "x": 955.9932729367742,
-      "y": 1958.1152949374527,
+      "y": 2043.1152949374527,
       "r": 40,
       "lines": [
         "Marketplace",
@@ -1561,7 +1583,7 @@
       "tone": "amber",
       "domainName": "Marketplace",
       "x": 1165.9932729367742,
-      "y": 1958.1152949374527,
+      "y": 2043.1152949374527,
       "r": 40,
       "lines": [
         "Marketplace",
@@ -1570,7 +1592,7 @@
       "sx": 2740,
       "sy": 300,
       "tx": 1240,
-      "ty": 2080
+      "ty": 2165
     },
     {
       "id": "marketplace.build",
@@ -1619,7 +1641,7 @@
       "tone": "amber",
       "domainName": "Marketplace",
       "x": 1375.9932729367742,
-      "y": 1958.1152949374527,
+      "y": 2043.1152949374527,
       "r": 40,
       "lines": [
         "Marketplace",
@@ -1683,7 +1705,7 @@
       "tone": "amber",
       "domainName": "Marketplace",
       "x": 1585.9932729367742,
-      "y": 1958.1152949374527,
+      "y": 2043.1152949374527,
       "r": 40,
       "lines": [
         "Marketplace",
@@ -1692,7 +1714,7 @@
       "sx": 3160,
       "sy": 300,
       "tx": 1240,
-      "ty": 2250
+      "ty": 2335
     },
     {
       "id": "marketplace.license",
@@ -1724,18 +1746,6 @@
           false
         ],
         [
-          "license_key",
-          "text",
-          "",
-          false
-        ],
-        [
-          "seats",
-          "int",
-          "",
-          false
-        ],
-        [
           "support_until",
           "ts",
           "",
@@ -1753,7 +1763,7 @@
       "tone": "amber",
       "domainName": "Marketplace",
       "x": 955.9932729367742,
-      "y": 2128.1152949374527,
+      "y": 2213.1152949374527,
       "r": 40,
       "lines": [
         "Marketplace",
@@ -1811,7 +1821,7 @@
       "tone": "amber",
       "domainName": "Marketplace",
       "x": 1165.9932729367742,
-      "y": 2128.1152949374527,
+      "y": 2213.1152949374527,
       "r": 40,
       "lines": [
         "Marketplace",
@@ -1863,7 +1873,7 @@
       "tone": "amber",
       "domainName": "Marketplace",
       "x": 1375.9932729367742,
-      "y": 2128.1152949374527,
+      "y": 2213.1152949374527,
       "r": 40,
       "lines": [
         "Marketplace",
@@ -1872,59 +1882,7 @@
       "sx": 2950,
       "sy": 470,
       "tx": 1240,
-      "ty": 2420
-    },
-    {
-      "id": "marketplace.product_screenshot",
-      "name": "marketplace.product_screenshot",
-      "label": "Entity",
-      "domain": "products",
-      "module": "marketplace",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "DBML table marketplace.product_screenshot.",
-      "was": "",
-      "props": [
-        [
-          "product_id",
-          "uuid",
-          "PK FK",
-          false
-        ],
-        [
-          "position",
-          "int",
-          "PK",
-          false
-        ],
-        [
-          "url",
-          "text",
-          "",
-          false
-        ]
-      ],
-      "root": false,
-      "agg": "marketplace",
-      "rls": "unspecified",
-      "keep": "unspecified",
-      "personal": false,
-      "cache": false,
-      "store": "table",
-      "what": "Marketplace Product Screenshot",
-      "tone": "amber",
-      "domainName": "Marketplace",
-      "x": 1585.9932729367742,
-      "y": 2128.1152949374527,
-      "r": 40,
-      "lines": [
-        "Marketplace",
-        "Product Screenshot"
-      ],
-      "sx": 3160,
-      "sy": 470,
-      "tx": 1240,
-      "ty": 2590
+      "ty": 2505
     },
     {
       "id": "marketplace.product_tech",
@@ -1960,17 +1918,17 @@
       "what": "Marketplace Product Tech",
       "tone": "amber",
       "domainName": "Marketplace",
-      "x": 955.9932729367742,
-      "y": 2298.1152949374527,
+      "x": 1585.9932729367742,
+      "y": 2213.1152949374527,
       "r": 40,
       "lines": [
         "Marketplace",
         "Product Tech"
       ],
-      "sx": 2530,
-      "sy": 640,
+      "sx": 3160,
+      "sy": 470,
       "tx": 1240,
-      "ty": 2760
+      "ty": 2675
     },
     {
       "id": "booking.workspace_booking",
@@ -1990,12 +1948,6 @@
           false
         ],
         [
-          "user_id",
-          "uuid",
-          "",
-          false
-        ],
-        [
           "resource_type",
           "enum",
           "",
@@ -2012,18 +1964,6 @@
           "ts",
           "",
           false
-        ],
-        [
-          "status",
-          "enum",
-          "",
-          false
-        ],
-        [
-          "qr_code",
-          "text",
-          "",
-          true
         ]
       ],
       "root": false,
@@ -2116,13 +2056,23 @@
   "edges": [
     {
       "s": "product.core",
-      "t": "product.feature",
+      "t": "product.product_feature",
       "type": "references",
       "cross": false,
-      "table": "product.feature",
+      "table": "product.product_feature",
       "key": "product_id",
       "target": "product.core",
-      "what": "product.feature.product_id references product.core.id."
+      "what": "product.product_feature.product_id references product.core.id."
+    },
+    {
+      "s": "product.feature",
+      "t": "product.product_feature",
+      "type": "references",
+      "cross": false,
+      "table": "product.product_feature",
+      "key": "feature_id",
+      "target": "product.feature",
+      "what": "product.product_feature.feature_id references product.feature.id."
     },
     {
       "s": "product.core",
@@ -2473,16 +2423,6 @@
       "key": "product_id",
       "target": "marketplace.product",
       "what": "marketplace.kit_item.product_id references marketplace.product.product_id."
-    },
-    {
-      "s": "marketplace.product",
-      "t": "marketplace.product_screenshot",
-      "type": "references",
-      "cross": false,
-      "table": "marketplace.product_screenshot",
-      "key": "product_id",
-      "target": "marketplace.product",
-      "what": "marketplace.product_screenshot.product_id references marketplace.product.product_id."
     },
     {
       "s": "marketplace.product",
