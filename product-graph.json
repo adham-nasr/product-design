@@ -1,935 +1,2518 @@
 {
   "legend": [
-    { "name": "Catalog & Offer", "tone": "" },
-    { "name": "Learning", "tone": "success" },
-    { "name": "Library", "tone": "success" },
-    { "name": "Marketplace", "tone": "amber" },
-    { "name": "Booking", "tone": "warning" }
+    {
+      "name": "Product",
+      "tone": ""
+    },
+    {
+      "name": "Learning",
+      "tone": "success"
+    },
+    {
+      "name": "Library",
+      "tone": "success"
+    },
+    {
+      "name": "Marketplace",
+      "tone": "amber"
+    },
+    {
+      "name": "Booking",
+      "tone": "warning"
+    }
   ],
   "stores": {
-    "table": { "name": "Table", "why": "A table in PostgreSQL: fixed columns, keys the database checks, changed in transactions." },
-    "document": { "name": "Document", "why": "A JSON document, checked against its schema, kept in PostgreSQL's jsonb: its shape varies from one to another, and it is read and written whole." },
-    "log": { "name": "Event log", "why": "An append-only log: rows are only added, never changed or deleted, kept by month, as proof and history; the current state is read from its latest entries." },
-    "cache": { "name": "Cache", "why": "The cache (Valkey), with an expiry: it lives for minutes or hours and is read on every request; ending it is deleting its key." },
-    "secret": { "name": "Secret store", "why": "The secret store (a vault): the secret itself never sits in the database, which keeps only a reference to it." }
+    "table": {
+      "name": "Table",
+      "why": "A relational table defined in the DBML schema."
+    }
   },
   "changes": [
-    "Product domain modeled as pure product definitions — structure, attributes, relationships — without commerce, pricing, or purchasing logic",
-    "CatalogItem is the abstract base supertype for all product types: identity, division, kind, title, description, owner, status, AI flag, governance state",
-    "Learning products: Course, Module, Lesson, Assessment, Project, Program, Path, LiveSession, OnsiteSession — structured curriculum with modules/lessons",
-    "Library products: Book, Paper, Article, Video, Visual, Audio — flat reference content on 3 surfaces (Reader, Player, Viewer) with shared LibraryItem base",
-    "Marketplace products: Product with versions/builds, demos, licenses, kits — digital products with versioning",
-    "Booking: WorkspaceBooking, Event, Challenge — shared Alexandria calendar with Academy",
-    "Cross-division links: Course ↔ Library (syllabus refs, study studio), Kit ↔ Products, Calendar sharing",
-    "Removed: CatalogOffer, PurchaseOrder, DownloadUpdate, SupportTicket, ServiceOrder (commerce)",
-    "Removed: LibraryOffer, LibraryEntitlement, LibraryProgress, Annotation, ReadingList (library commerce)",
-    "Removed: Certificate, Cohort (learning commerce)",
-    "Removed: ReviewCase, RightsScan, ModerationFlag, Appeal, AuditEvent (governance)"
+    "Generated from new_design3.dbml; each node represents a DBML table.",
+    "Edges represent explicit DBML foreign-key references; shared-primary-key references are shown as subtype relationships."
   ],
   "presets": [
-    [ "All entities", "MATCH (n) RETURN n" ],
-    [ "New tables", "MATCH (n {change: 'new'}) RETURN n" ],
-    [ "Changed or renamed", "MATCH (n {change: 'changed|renamed|moved', label: 'Entity|Cache'}) RETURN n" ],
-    [ "Catalog & Offer", "MATCH (n) WHERE n.module IN ['catalog','offer'] RETURN n" ],
-    [ "Learning products", "MATCH (n) WHERE n.module = 'learning' RETURN n" ],
-    [ "Library products", "MATCH (n) WHERE n.module = 'library' RETURN n" ],
-    [ "Library types", "MATCH (n) WHERE n.name IN ['Book','Paper','Article','Video','Visual','Audio'] RETURN n" ],
-    [ "Marketplace products", "MATCH (n) WHERE n.module = 'marketplace' RETURN n" ],
-    [ "Booking", "MATCH (n) WHERE n.module = 'booking' RETURN n" ],
-    [ "CatalogItem hierarchy", "MATCH (n)-[r:inherits]->(m {name: 'CatalogItem'}) RETURN n, r, m" ],
-    [ "Product → Version → Build", "MATCH (p:Product)-[:hasVersion]->(v)<-[:forVersion]-(l:License) RETURN p, v, l" ],
-    [ "Course → Module → Lesson", "MATCH (c:Course)-[:hasModule]->(m)-[:hasLesson]->(l) RETURN c, m, l" ],
-    [ "Library → types", "MATCH (l:LibraryItem)-[:inherits]->(t) WHERE t.name IN ['Book','Paper','Article','Video','Visual','Audio'] RETURN l, t" ]
+    [
+      "All tables",
+      "MATCH (n) RETURN n"
+    ],
+    [
+      "Product",
+      "MATCH (n) WHERE n.module = 'product' RETURN n"
+    ],
+    [
+      "Learning",
+      "MATCH (n) WHERE n.module = 'learning' RETURN n"
+    ],
+    [
+      "Library",
+      "MATCH (n) WHERE n.module = 'library' RETURN n"
+    ],
+    [
+      "Marketplace",
+      "MATCH (n) WHERE n.module = 'marketplace' RETURN n"
+    ],
+    [
+      "Booking",
+      "MATCH (n) WHERE n.module = 'booking' RETURN n"
+    ],
+    [
+      "Shared-primary-key subtypes",
+      "MATCH (n)-[r:inherits]->(m) RETURN n, r, m"
+    ],
+    [
+      "All relationships",
+      "MATCH (n)-[r]->(m) RETURN n, r, m"
+    ]
   ],
   "nodes": [
     {
-      "id": "CatalogItem",
-      "name": "CatalogItem",
+      "id": "product.core",
+      "name": "product.core",
       "label": "Entity",
       "domain": "products",
-      "module": "catalog",
+      "module": "product",
       "kind": "master data (planet)",
       "change": "new",
-      "why": "Abstract base supertype for all product types: identity, division, kind, title, description, owner, status, AI flag, governance state.",
+      "why": "DBML table product.core.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK", false ],
-        [ "division", "enum", "", false ],
-        [ "kind", "text", "", false ],
-        [ "title", "text", "", false ],
-        [ "description", "text", "", true ],
-        [ "ownerId", "uuid", "FK", false ],
-        [ "status", "enum", "", false ],
-        [ "aiFlag", "bool", "", false ],
-        [ "governanceState", "enum", "", false ],
-        [ "createdAt", "ts", "", false ],
-        [ "updatedAt", "ts", "", false ]
+        [
+          "id",
+          "uuid",
+          "PK",
+          false
+        ],
+        [
+          "product_type",
+          "enum",
+          "",
+          false
+        ],
+        [
+          "title",
+          "text",
+          "",
+          false
+        ],
+        [
+          "description",
+          "text",
+          "",
+          true
+        ],
+        [
+          "owner_id",
+          "uuid",
+          "",
+          false
+        ],
+        [
+          "status",
+          "enum",
+          "",
+          false
+        ],
+        [
+          "ai_flag",
+          "bool",
+          "",
+          false
+        ],
+        [
+          "created_at",
+          "ts",
+          "",
+          false
+        ],
+        [
+          "updated_at",
+          "ts",
+          "",
+          false
+        ]
       ],
       "root": true,
-      "agg": "CatalogItem",
-      "rls": "owner",
-      "keep": "account",
+      "agg": "product.core",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Abstract base entity for all product types. All product types inherit from this. Contains identity, division, kind, title, description, owner, status, AI flag, governance state.",
+      "what": "Product Core",
       "tone": "",
-      "domainName": "Catalog",
-      "x": 1500, "y": 1000, "r": 60,
-      "lines": ["CatalogItem"],
-      "sx": 300, "sy": 300, "tx": 3158, "ty": 200
+      "domainName": "Product",
+      "x": 1485,
+      "y": 500,
+      "r": 60,
+      "lines": [
+        "Product",
+        "Core"
+      ],
+      "sx": 250,
+      "sy": 300,
+      "tx": 400,
+      "ty": 1400
     },
     {
-      "id": "Course",
-      "name": "Course",
+      "id": "product.feature",
+      "name": "product.feature",
       "label": "Entity",
       "domain": "products",
-      "module": "learning",
+      "module": "product",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Learning product with modules, lessons, assessments, projects. Inherits from CatalogItem.",
+      "why": "DBML table product.feature.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK FK", false ],
-        [ "level", "enum", "", false ],
-        [ "format", "enum", "", false ],
-        [ "hours", "int", "", false ],
-        [ "lessons", "int", "", false ],
-        [ "outcomes", "json", "", true ],
-        [ "instructorIds", "uuid[]", "", true ],
-        [ "providerId", "uuid", "FK", true ]
+        [
+          "id",
+          "uuid",
+          "PK",
+          false
+        ],
+        [
+          "product_id",
+          "uuid",
+          "FK UK",
+          false
+        ],
+        [
+          "position",
+          "int",
+          "UK",
+          false
+        ],
+        [
+          "title",
+          "text",
+          "",
+          false
+        ],
+        [
+          "description",
+          "text",
+          "",
+          true
+        ]
       ],
       "root": false,
-      "agg": "Course",
-      "rls": "public",
-      "keep": "published",
+      "agg": "product",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "A learning product with modules, lessons, quizzes, projects. Can be composed into a Program, included in a Path.",
-      "tone": "success",
-      "domainName": "Learning",
-      "x": 800, "y": 600, "r": 50,
-      "lines": ["Course"],
-      "sx": 300, "sy": 420, "tx": 3158, "ty": 320
+      "what": "Product Feature",
+      "tone": "",
+      "domainName": "Product",
+      "x": 1695,
+      "y": 500,
+      "r": 40,
+      "lines": [
+        "Product",
+        "Feature"
+      ],
+      "sx": 460,
+      "sy": 300,
+      "tx": 820,
+      "ty": 465
     },
     {
-      "id": "Module",
-      "name": "Module",
+      "id": "product.product_category",
+      "name": "product.product_category",
       "label": "Entity",
       "domain": "products",
-      "module": "learning",
+      "module": "product",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Container for lessons/assets within a Course.",
+      "why": "DBML table product.product_category.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK", false ],
-        [ "courseId", "uuid", "FK", false ],
-        [ "order", "int", "", false ],
-        [ "title", "text", "", false ]
+        [
+          "product_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "category_id",
+          "uuid",
+          "PK",
+          false
+        ]
       ],
       "root": false,
-      "agg": "Course",
-      "rls": "public",
-      "keep": "published",
+      "agg": "product",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Module within a Course: order, title, contains lessons and assets.",
-      "tone": "success",
-      "domainName": "Learning",
-      "x": 650, "y": 500, "r": 40,
-      "lines": ["Module"],
-      "sx": 250, "sy": 480, "tx": 2800, "ty": 380
+      "what": "Product Product Category",
+      "tone": "",
+      "domainName": "Product",
+      "x": 1905,
+      "y": 500,
+      "r": 40,
+      "lines": [
+        "Product",
+        "Product Category"
+      ],
+      "sx": 670,
+      "sy": 300,
+      "tx": 820,
+      "ty": 635
     },
     {
-      "id": "Lesson",
-      "name": "Lesson",
+      "id": "product.product_tag",
+      "name": "product.product_tag",
       "label": "Entity",
       "domain": "products",
-      "module": "learning",
+      "module": "product",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Individual learning unit: video, article, or live session with captions and transcript.",
+      "why": "DBML table product.product_tag.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK", false ],
-        [ "moduleId", "uuid", "FK", false ],
-        [ "type", "enum", "", false ],
-        [ "captionsAR", "bool", "", false ],
-        [ "captionsEN", "bool", "", false ],
-        [ "transcript", "text", "", true ],
-        [ "duration", "int", "", false ]
+        [
+          "product_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "tag_id",
+          "uuid",
+          "PK",
+          false
+        ]
       ],
       "root": false,
-      "agg": "Course",
-      "rls": "public",
-      "keep": "published",
+      "agg": "product",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Lesson within a module: type (video/article/live), captions AR/EN, transcript, duration. Progress tracked per learner.",
-      "tone": "success",
-      "domainName": "Learning",
-      "x": 550, "y": 400, "r": 35,
-      "lines": ["Lesson"],
-      "sx": 200, "sy": 540, "tx": 2450, "ty": 440
+      "what": "Product Product Tag",
+      "tone": "",
+      "domainName": "Product",
+      "x": 2115,
+      "y": 500,
+      "r": 40,
+      "lines": [
+        "Product",
+        "Product Tag"
+      ],
+      "sx": 880,
+      "sy": 300,
+      "tx": 820,
+      "ty": 805
     },
     {
-      "id": "Assessment",
-      "name": "Assessment",
+      "id": "learning.course",
+      "name": "learning.course",
       "label": "Entity",
       "domain": "products",
       "module": "learning",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Quiz or exam attached to lesson/course/program with passing rules.",
+      "why": "DBML table learning.course.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK", false ],
-        [ "type", "enum", "", false ],
-        [ "questions", "json", "", false ],
-        [ "passingRule", "text", "", false ]
+        [
+          "product_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "provider_id",
+          "uuid",
+          "",
+          true
+        ],
+        [
+          "outcomes",
+          "json",
+          "",
+          true
+        ]
       ],
       "root": false,
-      "agg": "Course",
-      "rls": "public",
-      "keep": "published",
-      "personal": false,
-      "cache": false,
-      "store": "document",
-      "what": "Assessment (quiz/exam) with questions and passing rules, attached to lesson, course, or program.",
-      "tone": "success",
-      "domainName": "Learning",
-      "x": 700, "y": 400, "r": 40,
-      "lines": ["Assessment"],
-      "sx": 250, "sy": 540, "tx": 3000, "ty": 440
-    },
-    {
-      "id": "Project",
-      "name": "Project",
-      "label": "Entity",
-      "domain": "products",
-      "module": "learning",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Graduation/portfolio project with brief, rubric, submission.",
-      "was": "",
-      "props": [
-        [ "id", "uuid", "PK", false ],
-        [ "courseId", "uuid", "FK", true ],
-        [ "programId", "uuid", "FK", true ],
-        [ "brief", "text", "", false ],
-        [ "rubric", "json", "", true ],
-        [ "submission", "json", "", true ]
-      ],
-      "root": false,
-      "agg": "Course",
-      "rls": "owner",
-      "keep": "account",
-      "personal": true,
-      "cache": false,
-      "store": "document",
-      "what": "Project for graduation or portfolio: brief, rubric, submission.",
-      "tone": "success",
-      "domainName": "Learning",
-      "x": 850, "y": 400, "r": 40,
-      "lines": ["Project"],
-      "sx": 350, "sy": 540, "tx": 3500, "ty": 440
-    },
-    {
-      "id": "Program",
-      "name": "Program",
-      "label": "Entity",
-      "domain": "products",
-      "module": "learning",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Credential-bearing multi-course learning product. Inherits from CatalogItem.",
-      "was": "",
-      "props": [
-        [ "id", "uuid", "PK FK", false ],
-        [ "kind", "enum", "", false ],
-        [ "parts", "json", "", false ],
-        [ "courseIds", "uuid[]", "", false ]
-      ],
-      "root": false,
-      "agg": "Program",
-      "rls": "public",
-      "keep": "published",
+      "agg": "learning",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Credential-bearing learning product: Certificate, Diploma, Bootcamp, or University track. Composes multiple Courses.",
+      "what": "Learning Course",
       "tone": "success",
       "domainName": "Learning",
-      "x": 800, "y": 750, "r": 50,
-      "lines": ["Program"],
-      "sx": 300, "sy": 420, "tx": 3158, "ty": 320
+      "x": 2340.950864665638,
+      "y": 951.8847050625473,
+      "r": 40,
+      "lines": [
+        "Learning",
+        "Course"
+      ],
+      "sx": 1010,
+      "sy": 300,
+      "tx": 820,
+      "ty": 975
     },
     {
-      "id": "Path",
-      "name": "Path",
+      "id": "learning.unit",
+      "name": "learning.unit",
       "label": "Entity",
       "domain": "products",
       "module": "learning",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Career path with ordered Course/Program steps. Inherits from CatalogItem.",
+      "why": "DBML table learning.unit.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK FK", false ],
-        [ "title", "text", "", false ],
-        [ "steps", "json", "", false ]
+        [
+          "id",
+          "uuid",
+          "PK",
+          false
+        ],
+        [
+          "course_id",
+          "uuid",
+          "FK UK",
+          false
+        ],
+        [
+          "position",
+          "int",
+          "UK",
+          false
+        ],
+        [
+          "title",
+          "text",
+          "",
+          false
+        ]
       ],
       "root": false,
-      "agg": "Path",
-      "rls": "public",
-      "keep": "published",
+      "agg": "learning",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Career path: ordered sequence of Course and/or Program steps. Suggested by assessment.",
+      "what": "Learning Unit",
       "tone": "success",
       "domainName": "Learning",
-      "x": 950, "y": 750, "r": 50,
-      "lines": ["Path"],
-      "sx": 400, "sy": 420, "tx": 3650, "ty": 320
+      "x": 2550.950864665638,
+      "y": 951.8847050625473,
+      "r": 40,
+      "lines": [
+        "Learning",
+        "Unit"
+      ],
+      "sx": 1220,
+      "sy": 300,
+      "tx": 1240,
+      "ty": 40
     },
     {
-      "id": "LiveSession",
-      "name": "LiveSession",
+      "id": "learning.lesson",
+      "name": "learning.lesson",
       "label": "Entity",
       "domain": "products",
       "module": "learning",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Live or onsite session within a Cohort. Inherits from CatalogItem.",
+      "why": "DBML table learning.lesson.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK FK", false ],
-        [ "cohortId", "uuid", "FK", false ],
-        [ "startsAt", "ts", "", false ],
-        [ "venue", "text", "", true ],
-        [ "seats", "int", "", false ],
-        [ "recordingUrl", "text", "", true ]
+        [
+          "id",
+          "uuid",
+          "PK",
+          false
+        ],
+        [
+          "unit_id",
+          "uuid",
+          "FK UK",
+          false
+        ],
+        [
+          "type",
+          "enum",
+          "",
+          false
+        ],
+        [
+          "position",
+          "int",
+          "UK",
+          false
+        ],
+        [
+          "title",
+          "text",
+          "",
+          false
+        ],
+        [
+          "content_url",
+          "text",
+          "",
+          true
+        ],
+        [
+          "duration_minutes",
+          "int",
+          "",
+          true
+        ],
+        [
+          "captions_ar",
+          "bool",
+          "",
+          false
+        ],
+        [
+          "captions_en",
+          "bool",
+          "",
+          false
+        ],
+        [
+          "transcript",
+          "text",
+          "",
+          true
+        ]
       ],
       "root": false,
-      "agg": "LiveSession",
-      "rls": "public",
-      "keep": "published",
+      "agg": "learning",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Live or onsite session: start time, venue, seats, recording. Uses shared Alexandria calendar.",
+      "what": "Learning Lesson",
       "tone": "success",
       "domainName": "Learning",
-      "x": 550, "y": 800, "r": 40,
-      "lines": ["LiveSession"],
-      "sx": 200, "sy": 480, "tx": 2450, "ty": 380
+      "x": 2760.950864665638,
+      "y": 951.8847050625473,
+      "r": 40,
+      "lines": [
+        "Learning",
+        "Lesson"
+      ],
+      "sx": 1430,
+      "sy": 300,
+      "tx": 1660,
+      "ty": 1230
     },
     {
-      "id": "OnsiteSession",
-      "name": "OnsiteSession",
+      "id": "learning.program",
+      "name": "learning.program",
       "label": "Entity",
       "domain": "products",
       "module": "learning",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Physical onsite session with venue and capacity. Inherits from CatalogItem.",
+      "why": "DBML table learning.program.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK FK", false ],
-        [ "cohortId", "uuid", "FK", false ],
-        [ "startsAt", "ts", "", false ],
-        [ "venue", "text", "", false ],
-        [ "seats", "int", "", false ]
+        [
+          "product_id",
+          "uuid",
+          "PK FK",
+          false
+        ]
       ],
       "root": false,
-      "agg": "OnsiteSession",
-      "rls": "public",
-      "keep": "published",
+      "agg": "learning",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Physical onsite session: venue, start time, seats.",
+      "what": "Learning Program",
       "tone": "success",
       "domainName": "Learning",
-      "x": 750, "y": 800, "r": 40,
-      "lines": ["OnsiteSession"],
-      "sx": 300, "sy": 480, "tx": 3000, "ty": 380
+      "x": 2970.950864665638,
+      "y": 951.8847050625473,
+      "r": 40,
+      "lines": [
+        "Learning",
+        "Program"
+      ],
+      "sx": 1640,
+      "sy": 300,
+      "tx": 820,
+      "ty": 1145
     },
     {
-      "id": "LibraryItem",
-      "name": "LibraryItem",
+      "id": "learning.program_course",
+      "name": "learning.program_course",
+      "label": "Entity",
+      "domain": "products",
+      "module": "learning",
+      "kind": "detail of one master (moon)",
+      "change": "new",
+      "why": "DBML table learning.program_course.",
+      "was": "",
+      "props": [
+        [
+          "program_id",
+          "uuid",
+          "PK FK UK",
+          false
+        ],
+        [
+          "course_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "position",
+          "int",
+          "UK",
+          false
+        ]
+      ],
+      "root": false,
+      "agg": "learning",
+      "rls": "unspecified",
+      "keep": "unspecified",
+      "personal": false,
+      "cache": false,
+      "store": "table",
+      "what": "Learning Program Course",
+      "tone": "success",
+      "domainName": "Learning",
+      "x": 2340.950864665638,
+      "y": 1121.8847050625473,
+      "r": 40,
+      "lines": [
+        "Learning",
+        "Program Course"
+      ],
+      "sx": 1010,
+      "sy": 470,
+      "tx": 1240,
+      "ty": 210
+    },
+    {
+      "id": "learning.path",
+      "name": "learning.path",
+      "label": "Entity",
+      "domain": "products",
+      "module": "learning",
+      "kind": "detail of one master (moon)",
+      "change": "new",
+      "why": "DBML table learning.path.",
+      "was": "",
+      "props": [
+        [
+          "product_id",
+          "uuid",
+          "PK FK",
+          false
+        ]
+      ],
+      "root": false,
+      "agg": "learning",
+      "rls": "unspecified",
+      "keep": "unspecified",
+      "personal": false,
+      "cache": false,
+      "store": "table",
+      "what": "Learning Path",
+      "tone": "success",
+      "domainName": "Learning",
+      "x": 2550.950864665638,
+      "y": 1121.8847050625473,
+      "r": 40,
+      "lines": [
+        "Learning",
+        "Path"
+      ],
+      "sx": 1220,
+      "sy": 470,
+      "tx": 820,
+      "ty": 1315
+    },
+    {
+      "id": "learning.path_step",
+      "name": "learning.path_step",
+      "label": "Entity",
+      "domain": "products",
+      "module": "learning",
+      "kind": "detail of one master (moon)",
+      "change": "new",
+      "why": "DBML table learning.path_step.",
+      "was": "",
+      "props": [
+        [
+          "path_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "position",
+          "int",
+          "PK",
+          false
+        ],
+        [
+          "course_id",
+          "uuid",
+          "FK",
+          true
+        ],
+        [
+          "program_id",
+          "uuid",
+          "FK",
+          true
+        ]
+      ],
+      "root": false,
+      "agg": "learning",
+      "rls": "unspecified",
+      "keep": "unspecified",
+      "personal": false,
+      "cache": false,
+      "store": "table",
+      "what": "Learning Path Step",
+      "tone": "success",
+      "domainName": "Learning",
+      "x": 2760.950864665638,
+      "y": 1121.8847050625473,
+      "r": 40,
+      "lines": [
+        "Learning",
+        "Path Step"
+      ],
+      "sx": 1430,
+      "sy": 470,
+      "tx": 1240,
+      "ty": 380
+    },
+    {
+      "id": "learning.live_session",
+      "name": "learning.live_session",
+      "label": "Entity",
+      "domain": "products",
+      "module": "learning",
+      "kind": "detail of one master (moon)",
+      "change": "new",
+      "why": "DBML table learning.live_session.",
+      "was": "",
+      "props": [
+        [
+          "product_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "course_id",
+          "uuid",
+          "FK",
+          false
+        ],
+        [
+          "starts_at",
+          "ts",
+          "",
+          false
+        ],
+        [
+          "venue",
+          "text",
+          "",
+          true
+        ],
+        [
+          "seats",
+          "int",
+          "",
+          false
+        ],
+        [
+          "recording_url",
+          "text",
+          "",
+          true
+        ]
+      ],
+      "root": false,
+      "agg": "learning",
+      "rls": "unspecified",
+      "keep": "unspecified",
+      "personal": false,
+      "cache": false,
+      "store": "table",
+      "what": "Learning Live Session",
+      "tone": "success",
+      "domainName": "Learning",
+      "x": 2970.950864665638,
+      "y": 1121.8847050625473,
+      "r": 40,
+      "lines": [
+        "Learning",
+        "Live Session"
+      ],
+      "sx": 1640,
+      "sy": 470,
+      "tx": 1240,
+      "ty": 550
+    },
+    {
+      "id": "learning.onsite_session",
+      "name": "learning.onsite_session",
+      "label": "Entity",
+      "domain": "products",
+      "module": "learning",
+      "kind": "detail of one master (moon)",
+      "change": "new",
+      "why": "DBML table learning.onsite_session.",
+      "was": "",
+      "props": [
+        [
+          "product_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "course_id",
+          "uuid",
+          "FK",
+          false
+        ],
+        [
+          "starts_at",
+          "ts",
+          "",
+          false
+        ],
+        [
+          "venue",
+          "text",
+          "",
+          false
+        ],
+        [
+          "seats",
+          "int",
+          "",
+          false
+        ]
+      ],
+      "root": false,
+      "agg": "learning",
+      "rls": "unspecified",
+      "keep": "unspecified",
+      "personal": false,
+      "cache": false,
+      "store": "table",
+      "what": "Learning Onsite Session",
+      "tone": "success",
+      "domainName": "Learning",
+      "x": 2340.950864665638,
+      "y": 1291.8847050625473,
+      "r": 40,
+      "lines": [
+        "Learning",
+        "Onsite Session"
+      ],
+      "sx": 1010,
+      "sy": 640,
+      "tx": 1240,
+      "ty": 720
+    },
+    {
+      "id": "learning.certificate_award",
+      "name": "learning.certificate_award",
+      "label": "Entity",
+      "domain": "products",
+      "module": "learning",
+      "kind": "detail of one master (moon)",
+      "change": "new",
+      "why": "DBML table learning.certificate_award.",
+      "was": "",
+      "props": [
+        [
+          "id",
+          "uuid",
+          "PK",
+          false
+        ],
+        [
+          "user_id",
+          "uuid",
+          "UK",
+          false
+        ],
+        [
+          "program_id",
+          "uuid",
+          "FK UK",
+          false
+        ],
+        [
+          "code",
+          "text",
+          "",
+          false
+        ],
+        [
+          "issued_at",
+          "ts",
+          "",
+          false
+        ]
+      ],
+      "root": false,
+      "agg": "learning",
+      "rls": "unspecified",
+      "keep": "unspecified",
+      "personal": false,
+      "cache": false,
+      "store": "table",
+      "what": "Learning Certificate Award",
+      "tone": "success",
+      "domainName": "Learning",
+      "x": 2550.950864665638,
+      "y": 1291.8847050625473,
+      "r": 40,
+      "lines": [
+        "Learning",
+        "Certificate Award"
+      ],
+      "sx": 1220,
+      "sy": 640,
+      "tx": 820,
+      "ty": 1485
+    },
+    {
+      "id": "library.library_item",
+      "name": "library.library_item",
       "label": "Entity",
       "domain": "products",
       "module": "library",
-      "kind": "master data (planet)",
+      "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Flat reference content: books, papers, articles, videos, visuals, audio. Shared attributes for all library types.",
+      "why": "DBML table library.library_item.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK", false ],
-        [ "type", "enum", "", false ],
-        [ "title", "text", "", false ],
-        [ "titleAr", "text", "", true ],
-        [ "topic", "text", "", true ],
-        [ "tags", "text[]", "", true ],
-        [ "authors", "text[]", "", true ],
-        [ "language", "enum", "", false ],
-        [ "source", "enum", "", false ],
-        [ "license", "text", "", true ],
-        [ "rightsVerified", "bool", "", false ],
-        [ "aiSummary", "text", "", true ],
-        [ "courseRefs", "json", "", true ],
-        [ "relatedIds", "uuid[]", "", true ],
-        [ "createdAt", "ts", "", false ],
-        [ "updatedAt", "ts", "", false ]
+        [
+          "product_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "type",
+          "enum",
+          "",
+          false
+        ],
+        [
+          "language",
+          "text",
+          "",
+          false
+        ],
+        [
+          "source",
+          "enum",
+          "",
+          false
+        ],
+        [
+          "license",
+          "text",
+          "",
+          true
+        ],
+        [
+          "rights_verified",
+          "bool",
+          "",
+          false
+        ],
+        [
+          "ai_summary",
+          "text",
+          "",
+          true
+        ],
+        [
+          "ai_summary_reviewed",
+          "bool",
+          "",
+          false
+        ]
       ],
-      "root": true,
-      "agg": "LibraryItem",
-      "rls": "public",
-      "keep": "published",
+      "root": false,
+      "agg": "library",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Flat reference content: books, papers, articles, videos, visuals, audio. Shared attributes: type, topic, tags, language, source, rights, aiSummary, courseRefs, relatedIds.",
+      "what": "Library Library Item",
       "tone": "success",
       "domainName": "Library",
-      "x": 2000, "y": 400, "r": 55,
-      "lines": ["LibraryItem"],
-      "sx": 600, "sy": 600, "tx": 4500, "ty": 300
+      "x": 2014.0067270632258,
+      "y": 2043.1152949374527,
+      "r": 40,
+      "lines": [
+        "Library",
+        "Library Item"
+      ],
+      "sx": 1770,
+      "sy": 300,
+      "tx": 820,
+      "ty": 1655
     },
     {
-      "id": "Book",
-      "name": "Book",
+      "id": "library.book",
+      "name": "library.book",
       "label": "Entity",
       "domain": "products",
       "module": "library",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Long-form, chaptered, authored reference or textbook. Reader surface (PDF/EPUB).",
+      "why": "DBML table library.book.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK FK", false ],
-        [ "format", "enum", "", false ],
-        [ "specs", "json", "", true ],
-        [ "toc", "json", "", true ],
-        [ "pages", "int", "", true ],
-        [ "isbn", "text", "", true ],
-        [ "edition", "text", "", true ],
-        [ "rightsHolder", "text", "", true ],
-        [ "license", "text", "", true ],
-        [ "rightsVerified", "bool", "", false ]
+        [
+          "id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "format",
+          "text",
+          "",
+          false
+        ],
+        [
+          "pages",
+          "int",
+          "",
+          true
+        ],
+        [
+          "isbn",
+          "text",
+          "",
+          true
+        ],
+        [
+          "edition",
+          "text",
+          "",
+          true
+        ],
+        [
+          "toc",
+          "json",
+          "",
+          true
+        ],
+        [
+          "rights_holder",
+          "text",
+          "",
+          true
+        ]
       ],
       "root": false,
-      "agg": "LibraryItem",
-      "rls": "public",
-      "keep": "published",
+      "agg": "library",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Long-form, chaptered, authored reference or textbook. Format PDF/EPUB, specs {pages, isbn?, edition?}, TOC required, copyright clearance required.",
+      "what": "Library Book",
       "tone": "success",
       "domainName": "Library",
-      "x": 2200, "y": 300, "r": 45,
-      "lines": ["Book"],
-      "sx": 650, "sy": 660, "tx": 4700, "ty": 360
+      "x": 2224.0067270632258,
+      "y": 2043.1152949374527,
+      "r": 40,
+      "lines": [
+        "Library",
+        "Book"
+      ],
+      "sx": 1980,
+      "sy": 300,
+      "tx": 1240,
+      "ty": 890
     },
     {
-      "id": "Paper",
-      "name": "Paper",
+      "id": "library.paper",
+      "name": "library.paper",
       "label": "Entity",
       "domain": "products",
       "module": "library",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Academic/research paper — arXiv, conference, journal. Short, cited, often free. Reader surface (PDF).",
+      "why": "DBML table library.paper.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK FK", false ],
-        [ "format", "enum", "", false ],
-        [ "specs", "json", "", true ],
-        [ "pages", "int", "", true ],
-        [ "doi", "text", "", true ],
-        [ "arxivId", "text", "", true ],
-        [ "venue", "text", "", true ]
+        [
+          "id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "format",
+          "text",
+          "",
+          false
+        ],
+        [
+          "pages",
+          "int",
+          "",
+          true
+        ],
+        [
+          "doi",
+          "text",
+          "",
+          true
+        ],
+        [
+          "arxiv_id",
+          "text",
+          "",
+          true
+        ],
+        [
+          "venue",
+          "text",
+          "",
+          true
+        ]
       ],
       "root": false,
-      "agg": "LibraryItem",
-      "rls": "public",
-      "keep": "published",
+      "agg": "library",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Academic/research paper — arXiv, conference, journal. Short, cited, often free. Format PDF, specs {pages, doi?, arxivId?, venue?}, license + attribution, AI summary needs derivative-rights check.",
+      "what": "Library Paper",
       "tone": "success",
       "domainName": "Library",
-      "x": 2200, "y": 500, "r": 45,
-      "lines": ["Paper"],
-      "sx": 650, "sy": 660, "tx": 4700, "ty": 360
+      "x": 2434.0067270632258,
+      "y": 2043.1152949374527,
+      "r": 40,
+      "lines": [
+        "Library",
+        "Paper"
+      ],
+      "sx": 2190,
+      "sy": 300,
+      "tx": 1240,
+      "ty": 1060
     },
     {
-      "id": "Article",
-      "name": "Article",
+      "id": "library.article",
+      "name": "library.article",
       "label": "Entity",
       "domain": "products",
       "module": "library",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Web-native tutorial, blog post, case study. Short-to-medium, no file download by default. Web reader surface.",
+      "why": "DBML table library.article.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK FK", false ],
-        [ "format", "enum", "", false ],
-        [ "specs", "json", "", true ],
-        [ "readTimeMin", "int", "", true ],
-        [ "wordCount", "int", "", true ],
-        [ "toc", "json", "", true ],
-        [ "externalLink", "text", "", true ]
+        [
+          "id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "format",
+          "text",
+          "",
+          false
+        ],
+        [
+          "word_count",
+          "int",
+          "",
+          true
+        ],
+        [
+          "toc",
+          "json",
+          "",
+          true
+        ],
+        [
+          "external_link",
+          "text",
+          "",
+          true
+        ]
       ],
       "root": false,
-      "agg": "LibraryItem",
-      "rls": "public",
-      "keep": "published",
+      "agg": "library",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Web-native tutorial, blog post, case study. Short-to-medium, no file download by default. Format web, specs {readTimeMin?, wordCount?}, TOC optional, external paywalled links are directory entries not products.",
+      "what": "Library Article",
       "tone": "success",
       "domainName": "Library",
-      "x": 2200, "y": 700, "r": 45,
-      "lines": ["Article"],
-      "sx": 650, "sy": 660, "tx": 4700, "ty": 360
+      "x": 2644.0067270632258,
+      "y": 2043.1152949374527,
+      "r": 40,
+      "lines": [
+        "Library",
+        "Article"
+      ],
+      "sx": 2400,
+      "sy": 300,
+      "tx": 1240,
+      "ty": 1230
     },
     {
-      "id": "Video",
-      "name": "Video",
+      "id": "library.video",
+      "name": "library.video",
       "label": "Entity",
       "domain": "products",
       "module": "library",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Standalone short lesson or explainer (5–15 min). Not a course — a single consumable. Player surface with captions/transcript.",
+      "why": "DBML table library.video.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK FK", false ],
-        [ "format", "enum", "", false ],
-        [ "specs", "json", "", true ],
-        [ "durationSec", "int", "", false ],
-        [ "resolution", "text", "", true ],
-        [ "captionsAR", "bool", "", false ],
-        [ "captionsEN", "bool", "", false ],
-        [ "transcript", "text", "", false ],
-        [ "chapters", "json", "", true ]
+        [
+          "id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "format",
+          "text",
+          "",
+          false
+        ],
+        [
+          "duration_sec",
+          "int",
+          "",
+          false
+        ],
+        [
+          "captions_ar",
+          "bool",
+          "",
+          false
+        ],
+        [
+          "captions_en",
+          "bool",
+          "",
+          false
+        ],
+        [
+          "transcript",
+          "text",
+          "",
+          false
+        ],
+        [
+          "chapters",
+          "json",
+          "",
+          true
+        ]
       ],
       "root": false,
-      "agg": "LibraryItem",
-      "rls": "public",
-      "keep": "published",
+      "agg": "library",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Standalone short lesson or explainer (5–15 min). Not a course — a single consumable. Player surface with captions AR/EN, transcript, chapters. Reuses learn player.",
+      "what": "Library Video",
       "tone": "success",
       "domainName": "Library",
-      "x": 1900, "y": 300, "r": 45,
-      "lines": ["Video"],
-      "sx": 550, "sy": 660, "tx": 4300, "ty": 360
+      "x": 2014.0067270632258,
+      "y": 2213.1152949374527,
+      "r": 40,
+      "lines": [
+        "Library",
+        "Video"
+      ],
+      "sx": 1770,
+      "sy": 470,
+      "tx": 1240,
+      "ty": 1400
     },
     {
-      "id": "Visual",
-      "name": "Visual",
+      "id": "library.visual",
+      "name": "library.visual",
       "label": "Entity",
       "domain": "products",
       "module": "library",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Infographic, diagram, cheatsheet, or slide deck — a glanceable reference. Viewer surface (image).",
+      "why": "DBML table library.visual.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK FK", false ],
-        [ "format", "enum", "", false ],
-        [ "specs", "json", "", true ],
-        [ "dimensions", "text", "", true ],
-        [ "isTemplate", "bool", "", false ],
-        [ "watermarkedPreview", "bool", "", false ]
+        [
+          "id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "format",
+          "text",
+          "",
+          false
+        ],
+        [
+          "dimensions",
+          "text",
+          "",
+          true
+        ]
       ],
       "root": false,
-      "agg": "LibraryItem",
-      "rls": "public",
-      "keep": "published",
+      "agg": "library",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Infographic, diagram, cheatsheet, or slide deck — a glanceable reference. Format image (png/svg/pdf export), specs {dimensions, isTemplate?}, downloadable, low-res watermarked preview.",
+      "what": "Library Visual",
       "tone": "success",
       "domainName": "Library",
-      "x": 1900, "y": 500, "r": 45,
-      "lines": ["Visual"],
-      "sx": 550, "sy": 660, "tx": 4300, "ty": 360
+      "x": 2224.0067270632258,
+      "y": 2213.1152949374527,
+      "r": 40,
+      "lines": [
+        "Library",
+        "Visual"
+      ],
+      "sx": 1980,
+      "sy": 470,
+      "tx": 1240,
+      "ty": 1570
     },
     {
-      "id": "Audio",
-      "name": "Audio",
+      "id": "library.audio",
+      "name": "library.audio",
       "label": "Entity",
       "domain": "products",
       "module": "library",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Podcast episode, TTS narration, or audiobook. Listenable companion to text. Player surface.",
+      "why": "DBML table library.audio.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK FK", false ],
-        [ "format", "enum", "", false ],
-        [ "specs", "json", "", true ],
-        [ "durationSec", "int", "", false ],
-        [ "transcript", "text", "", false ],
-        [ "sourceTextId", "uuid", "FK", true ]
+        [
+          "id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "format",
+          "text",
+          "",
+          false
+        ],
+        [
+          "duration_sec",
+          "int",
+          "",
+          false
+        ],
+        [
+          "transcript",
+          "text",
+          "",
+          false
+        ],
+        [
+          "source_text_id",
+          "uuid",
+          "FK",
+          true
+        ]
       ],
       "root": false,
-      "agg": "LibraryItem",
-      "rls": "public",
-      "keep": "published",
+      "agg": "library",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Podcast episode, TTS narration, or audiobook. Player surface, specs {durationSec}, transcript required, TTS from licensed text needs derivative-rights check.",
+      "what": "Library Audio",
       "tone": "success",
       "domainName": "Library",
-      "x": 1900, "y": 700, "r": 45,
-      "lines": ["Audio"],
-      "sx": 550, "sy": 660, "tx": 4300, "ty": 360
+      "x": 2434.0067270632258,
+      "y": 2213.1152949374527,
+      "r": 40,
+      "lines": [
+        "Library",
+        "Audio"
+      ],
+      "sx": 2190,
+      "sy": 470,
+      "tx": 1240,
+      "ty": 1740
     },
     {
-      "id": "Product",
-      "name": "Product",
+      "id": "library.item_related",
+      "name": "library.item_related",
+      "label": "Entity",
+      "domain": "products",
+      "module": "library",
+      "kind": "detail of one master (moon)",
+      "change": "new",
+      "why": "DBML table library.item_related.",
+      "was": "",
+      "props": [
+        [
+          "item_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "related_item_id",
+          "uuid",
+          "PK FK",
+          false
+        ]
+      ],
+      "root": false,
+      "agg": "library",
+      "rls": "unspecified",
+      "keep": "unspecified",
+      "personal": false,
+      "cache": false,
+      "store": "table",
+      "what": "Library Item Related",
+      "tone": "success",
+      "domainName": "Library",
+      "x": 2644.0067270632258,
+      "y": 2213.1152949374527,
+      "r": 40,
+      "lines": [
+        "Library",
+        "Item Related"
+      ],
+      "sx": 2400,
+      "sy": 470,
+      "tx": 1240,
+      "ty": 1910
+    },
+    {
+      "id": "marketplace.product",
+      "name": "marketplace.product",
       "label": "Entity",
       "domain": "products",
       "module": "marketplace",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Marketplace digital product: research, plan, design, template, software. Inherits from CatalogItem.",
+      "why": "DBML table marketplace.product.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK FK", false ],
-        [ "type", "enum", "", false ],
-        [ "vendorId", "uuid", "FK", false ],
-        [ "tech", "text[]", "", true ],
-        [ "specs", "json", "", true ],
-        [ "demoUrl", "text", "", true ],
-        [ "screenshots", "text[]", "", true ],
-        [ "license", "text", "", false ],
-        [ "refundable", "bool", "", false ],
-        [ "aiFlag", "bool", "", false ]
+        [
+          "product_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "type",
+          "enum",
+          "",
+          false
+        ],
+        [
+          "vendor_id",
+          "uuid",
+          "",
+          false
+        ],
+        [
+          "specs",
+          "json",
+          "",
+          true
+        ],
+        [
+          "license",
+          "text",
+          "",
+          false
+        ],
+        [
+          "refundable",
+          "bool",
+          "",
+          false
+        ]
       ],
       "root": false,
-      "agg": "Product",
-      "rls": "public",
-      "keep": "published",
+      "agg": "marketplace",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Marketplace digital product: research, plan, design, template, software. Has versions, demos, licenses, refunds. Vendor responsible for rights.",
+      "what": "Marketplace Product",
       "tone": "amber",
       "domainName": "Marketplace",
-      "x": 2200, "y": 600, "r": 50,
-      "lines": ["Product"],
-      "sx": 800, "sy": 420, "tx": 5000, "ty": 320
+      "x": 955.9932729367742,
+      "y": 1958.1152949374527,
+      "r": 40,
+      "lines": [
+        "Marketplace",
+        "Product"
+      ],
+      "sx": 2530,
+      "sy": 300,
+      "tx": 820,
+      "ty": 1825
     },
     {
-      "id": "ProductVersion",
-      "name": "ProductVersion",
+      "id": "marketplace.product_version",
+      "name": "marketplace.product_version",
       "label": "Entity",
       "domain": "products",
       "module": "marketplace",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Version/build of a Marketplace Product with changelog and scan status. Inherits from CatalogItem.",
+      "why": "DBML table marketplace.product_version.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK FK", false ],
-        [ "productId", "uuid", "FK", false ],
-        [ "version", "text", "", false ],
-        [ "build", "text", "", true ],
-        [ "changelog", "text", "", true ],
-        [ "scanStatus", "enum", "", false ],
-        [ "active", "bool", "", false ]
+        [
+          "id",
+          "uuid",
+          "PK",
+          false
+        ],
+        [
+          "product_id",
+          "uuid",
+          "FK UK",
+          false
+        ],
+        [
+          "version",
+          "text",
+          "UK",
+          false
+        ],
+        [
+          "changelog",
+          "text",
+          "",
+          true
+        ],
+        [
+          "scan_status",
+          "enum",
+          "",
+          false
+        ],
+        [
+          "active",
+          "bool",
+          "",
+          false
+        ]
       ],
       "root": false,
-      "agg": "ProductVersion",
-      "rls": "public",
-      "keep": "published",
+      "agg": "marketplace",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Version/build of a Product: version string, build artifact, changelog, rights scan status. Purchases/licenses point to a specific version.",
+      "what": "Marketplace Product Version",
       "tone": "amber",
       "domainName": "Marketplace",
-      "x": 2350, "y": 500, "r": 45,
-      "lines": ["ProductVersion"],
-      "sx": 850, "sy": 480, "tx": 5150, "ty": 380
+      "x": 1165.9932729367742,
+      "y": 1958.1152949374527,
+      "r": 40,
+      "lines": [
+        "Marketplace",
+        "Product Version"
+      ],
+      "sx": 2740,
+      "sy": 300,
+      "tx": 1240,
+      "ty": 2080
     },
     {
-      "id": "Build",
-      "name": "Build",
+      "id": "marketplace.build",
+      "name": "marketplace.build",
       "label": "Entity",
       "domain": "products",
       "module": "marketplace",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Downloadable/deployable artifact for a ProductVersion.",
+      "why": "DBML table marketplace.build.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK", false ],
-        [ "productVersionId", "uuid", "FK", false ],
-        [ "artifactUrl", "text", "", false ],
-        [ "checksum", "text", "", false ]
+        [
+          "id",
+          "uuid",
+          "PK",
+          false
+        ],
+        [
+          "product_version_id",
+          "uuid",
+          "FK",
+          false
+        ],
+        [
+          "artifact_url",
+          "text",
+          "",
+          false
+        ],
+        [
+          "checksum",
+          "text",
+          "",
+          false
+        ]
       ],
       "root": false,
-      "agg": "ProductVersion",
-      "rls": "public",
-      "keep": "published",
-      "personal": false,
-      "cache": false,
-      "store": "document",
-      "what": "Build artifact for a ProductVersion: downloadable URL and checksum.",
-      "tone": "amber",
-      "domainName": "Marketplace",
-      "x": 2500, "y": 400, "r": 40,
-      "lines": ["Build"],
-      "sx": 900, "sy": 540, "tx": 5450, "ty": 440
-    },
-    {
-      "id": "Demo",
-      "name": "Demo",
-      "label": "Entity",
-      "domain": "products",
-      "module": "marketplace",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Live demo iframe for Marketplace Product, 5-min auto-terminate.",
-      "was": "",
-      "props": [
-        [ "id", "uuid", "PK", false ],
-        [ "productId", "uuid", "FK", false ],
-        [ "sandboxUrl", "text", "", false ],
-        [ "allowScripts", "bool", "", false ],
-        [ "timeout", "int", "", false ]
-      ],
-      "root": false,
-      "agg": "Product",
-      "rls": "public",
-      "keep": "published",
-      "personal": false,
-      "cache": false,
-      "store": "document",
-      "what": "Live demo iframe for a Product: sandbox URL, script permissions, 5-minute auto-terminate.",
-      "tone": "amber",
-      "domainName": "Marketplace",
-      "x": 2200, "y": 500, "r": 40,
-      "lines": ["Demo"],
-      "sx": 800, "sy": 480, "tx": 5000, "ty": 380
-    },
-    {
-      "id": "License",
-      "name": "License",
-      "label": "Entity",
-      "domain": "products",
-      "module": "marketplace",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Entitlement to a ProductVersion/Build with seats and support window. Product entitlement, not purchase.",
-      "was": "",
-      "props": [
-        [ "id", "uuid", "PK", false ],
-        [ "productVersionId", "uuid", "FK", false ],
-        [ "licenseKey", "text", "", false ],
-        [ "seats", "int", "", false ],
-        [ "supportUntil", "ts", "", true ]
-      ],
-      "root": true,
-      "agg": "License",
-      "rls": "owner",
-      "keep": "account",
+      "agg": "marketplace",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "License entitlement: product version, seats, support window. Tied to version; updates per entitlement.",
+      "what": "Marketplace Build",
       "tone": "amber",
       "domainName": "Marketplace",
-      "x": 2200, "y": 900, "r": 50,
-      "lines": ["License"],
-      "sx": 800, "sy": 360, "tx": 5000, "ty": 260
+      "x": 1375.9932729367742,
+      "y": 1958.1152949374527,
+      "r": 40,
+      "lines": [
+        "Marketplace",
+        "Build"
+      ],
+      "sx": 2950,
+      "sy": 300,
+      "tx": 1660,
+      "ty": 1400
     },
     {
-      "id": "Kit",
-      "name": "Kit",
+      "id": "marketplace.demo",
+      "name": "marketplace.demo",
       "label": "Entity",
       "domain": "products",
       "module": "marketplace",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Composed product referencing multiple Marketplace Products. Inherits from CatalogItem.",
+      "why": "DBML table marketplace.demo.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK FK", false ],
-        [ "name", "text", "", false ],
-        [ "brand", "text", "", true ],
-        [ "productIds", "uuid[]", "", false ],
-        [ "deployedUrl", "text", "", true ],
-        [ "version", "text", "", true ],
-        [ "ownerId", "uuid", "FK", false ]
+        [
+          "id",
+          "uuid",
+          "PK",
+          false
+        ],
+        [
+          "product_id",
+          "uuid",
+          "FK",
+          false
+        ],
+        [
+          "sandbox_url",
+          "text",
+          "",
+          false
+        ],
+        [
+          "allow_scripts",
+          "bool",
+          "",
+          false
+        ],
+        [
+          "timeout_sec",
+          "int",
+          "",
+          false
+        ]
       ],
       "root": false,
-      "agg": "Kit",
-      "rls": "public",
-      "keep": "published",
+      "agg": "marketplace",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Composed product referencing multiple Marketplace Products: brand, deployed URL, version. Not a new base product unless published as one.",
+      "what": "Marketplace Demo",
       "tone": "amber",
       "domainName": "Marketplace",
-      "x": 2350, "y": 750, "r": 45,
-      "lines": ["Kit"],
-      "sx": 850, "sy": 420, "tx": 5150, "ty": 320
+      "x": 1585.9932729367742,
+      "y": 1958.1152949374527,
+      "r": 40,
+      "lines": [
+        "Marketplace",
+        "Demo"
+      ],
+      "sx": 3160,
+      "sy": 300,
+      "tx": 1240,
+      "ty": 2250
     },
     {
-      "id": "WorkspaceBooking",
-      "name": "WorkspaceBooking",
+      "id": "marketplace.license",
+      "name": "marketplace.license",
+      "label": "Entity",
+      "domain": "products",
+      "module": "marketplace",
+      "kind": "detail of one master (moon)",
+      "change": "new",
+      "why": "DBML table marketplace.license.",
+      "was": "",
+      "props": [
+        [
+          "id",
+          "uuid",
+          "PK",
+          false
+        ],
+        [
+          "user_id",
+          "uuid",
+          "",
+          false
+        ],
+        [
+          "product_version_id",
+          "uuid",
+          "FK",
+          false
+        ],
+        [
+          "license_key",
+          "text",
+          "",
+          false
+        ],
+        [
+          "seats",
+          "int",
+          "",
+          false
+        ],
+        [
+          "support_until",
+          "ts",
+          "",
+          true
+        ]
+      ],
+      "root": false,
+      "agg": "marketplace",
+      "rls": "unspecified",
+      "keep": "unspecified",
+      "personal": false,
+      "cache": false,
+      "store": "table",
+      "what": "Marketplace License",
+      "tone": "amber",
+      "domainName": "Marketplace",
+      "x": 955.9932729367742,
+      "y": 2128.1152949374527,
+      "r": 40,
+      "lines": [
+        "Marketplace",
+        "License"
+      ],
+      "sx": 2530,
+      "sy": 470,
+      "tx": 1660,
+      "ty": 1570
+    },
+    {
+      "id": "marketplace.kit",
+      "name": "marketplace.kit",
+      "label": "Entity",
+      "domain": "products",
+      "module": "marketplace",
+      "kind": "detail of one master (moon)",
+      "change": "new",
+      "why": "DBML table marketplace.kit.",
+      "was": "",
+      "props": [
+        [
+          "product_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "brand",
+          "text",
+          "",
+          true
+        ],
+        [
+          "deployed_url",
+          "text",
+          "",
+          true
+        ],
+        [
+          "version",
+          "text",
+          "",
+          true
+        ]
+      ],
+      "root": false,
+      "agg": "marketplace",
+      "rls": "unspecified",
+      "keep": "unspecified",
+      "personal": false,
+      "cache": false,
+      "store": "table",
+      "what": "Marketplace Kit",
+      "tone": "amber",
+      "domainName": "Marketplace",
+      "x": 1165.9932729367742,
+      "y": 2128.1152949374527,
+      "r": 40,
+      "lines": [
+        "Marketplace",
+        "Kit"
+      ],
+      "sx": 2740,
+      "sy": 470,
+      "tx": 820,
+      "ty": 1995
+    },
+    {
+      "id": "marketplace.kit_item",
+      "name": "marketplace.kit_item",
+      "label": "Entity",
+      "domain": "products",
+      "module": "marketplace",
+      "kind": "detail of one master (moon)",
+      "change": "new",
+      "why": "DBML table marketplace.kit_item.",
+      "was": "",
+      "props": [
+        [
+          "kit_id",
+          "uuid",
+          "PK FK UK",
+          false
+        ],
+        [
+          "product_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "position",
+          "int",
+          "UK",
+          false
+        ]
+      ],
+      "root": false,
+      "agg": "marketplace",
+      "rls": "unspecified",
+      "keep": "unspecified",
+      "personal": false,
+      "cache": false,
+      "store": "table",
+      "what": "Marketplace Kit Item",
+      "tone": "amber",
+      "domainName": "Marketplace",
+      "x": 1375.9932729367742,
+      "y": 2128.1152949374527,
+      "r": 40,
+      "lines": [
+        "Marketplace",
+        "Kit Item"
+      ],
+      "sx": 2950,
+      "sy": 470,
+      "tx": 1240,
+      "ty": 2420
+    },
+    {
+      "id": "marketplace.product_screenshot",
+      "name": "marketplace.product_screenshot",
+      "label": "Entity",
+      "domain": "products",
+      "module": "marketplace",
+      "kind": "detail of one master (moon)",
+      "change": "new",
+      "why": "DBML table marketplace.product_screenshot.",
+      "was": "",
+      "props": [
+        [
+          "product_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "position",
+          "int",
+          "PK",
+          false
+        ],
+        [
+          "url",
+          "text",
+          "",
+          false
+        ]
+      ],
+      "root": false,
+      "agg": "marketplace",
+      "rls": "unspecified",
+      "keep": "unspecified",
+      "personal": false,
+      "cache": false,
+      "store": "table",
+      "what": "Marketplace Product Screenshot",
+      "tone": "amber",
+      "domainName": "Marketplace",
+      "x": 1585.9932729367742,
+      "y": 2128.1152949374527,
+      "r": 40,
+      "lines": [
+        "Marketplace",
+        "Product Screenshot"
+      ],
+      "sx": 3160,
+      "sy": 470,
+      "tx": 1240,
+      "ty": 2590
+    },
+    {
+      "id": "marketplace.product_tech",
+      "name": "marketplace.product_tech",
+      "label": "Entity",
+      "domain": "products",
+      "module": "marketplace",
+      "kind": "detail of one master (moon)",
+      "change": "new",
+      "why": "DBML table marketplace.product_tech.",
+      "was": "",
+      "props": [
+        [
+          "product_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "tech_id",
+          "uuid",
+          "PK",
+          false
+        ]
+      ],
+      "root": false,
+      "agg": "marketplace",
+      "rls": "unspecified",
+      "keep": "unspecified",
+      "personal": false,
+      "cache": false,
+      "store": "table",
+      "what": "Marketplace Product Tech",
+      "tone": "amber",
+      "domainName": "Marketplace",
+      "x": 955.9932729367742,
+      "y": 2298.1152949374527,
+      "r": 40,
+      "lines": [
+        "Marketplace",
+        "Product Tech"
+      ],
+      "sx": 2530,
+      "sy": 640,
+      "tx": 1240,
+      "ty": 2760
+    },
+    {
+      "id": "booking.workspace_booking",
+      "name": "booking.workspace_booking",
       "label": "Entity",
       "domain": "products",
       "module": "booking",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Desk/room booking: resource type, schedule, QR check-in. Inherits from CatalogItem.",
+      "why": "DBML table booking.workspace_booking.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK FK", false ],
-        [ "resourceType", "enum", "", false ],
-        [ "startsAt", "ts", "", false ],
-        [ "endsAt", "ts", "", false ],
-        [ "status", "enum", "", false ],
-        [ "qrCode", "text", "", true ]
+        [
+          "product_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "user_id",
+          "uuid",
+          "",
+          false
+        ],
+        [
+          "resource_type",
+          "enum",
+          "",
+          false
+        ],
+        [
+          "starts_at",
+          "ts",
+          "",
+          false
+        ],
+        [
+          "ends_at",
+          "ts",
+          "",
+          false
+        ],
+        [
+          "status",
+          "enum",
+          "",
+          false
+        ],
+        [
+          "qr_code",
+          "text",
+          "",
+          true
+        ]
       ],
       "root": false,
-      "agg": "WorkspaceBooking",
-      "rls": "owner",
-      "keep": "account",
+      "agg": "booking",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Desk/room booking: resource type, time slot, QR check-in. Shared calendar with Academy live/onsite sessions.",
+      "what": "Booking Workspace Booking",
       "tone": "warning",
       "domainName": "Booking",
-      "x": 650, "y": 1200, "r": 50,
-      "lines": ["WorkspaceBooking"],
-      "sx": 250, "sy": 300, "tx": 2800, "ty": 200
+      "x": 629.0491353343617,
+      "y": 1121.8847050625475,
+      "r": 40,
+      "lines": [
+        "Booking",
+        "Workspace Booking"
+      ],
+      "sx": 3290,
+      "sy": 300,
+      "tx": 820,
+      "ty": 2165
     },
     {
-      "id": "Event",
-      "name": "Event",
+      "id": "booking.event",
+      "name": "booking.event",
       "label": "Entity",
       "domain": "products",
       "module": "booking",
       "kind": "detail of one master (moon)",
       "change": "new",
-      "why": "Community event: format, venue, capacity, RSVP.",
+      "why": "DBML table booking.event.",
       "was": "",
       "props": [
-        [ "id", "uuid", "PK", false ],
-        [ "title", "text", "", false ],
-        [ "format", "enum", "", false ],
-        [ "venue", "text", "", false ],
-        [ "startsAt", "ts", "", false ],
-        [ "capacity", "int", "", false ]
+        [
+          "product_id",
+          "uuid",
+          "PK FK",
+          false
+        ],
+        [
+          "format",
+          "enum",
+          "",
+          false
+        ],
+        [
+          "venue",
+          "text",
+          "",
+          false
+        ],
+        [
+          "starts_at",
+          "ts",
+          "",
+          false
+        ],
+        [
+          "capacity",
+          "int",
+          "",
+          false
+        ]
       ],
-      "root": true,
-      "agg": "Event",
-      "rls": "public",
-      "keep": "published",
+      "root": false,
+      "agg": "booking",
+      "rls": "unspecified",
+      "keep": "unspecified",
       "personal": false,
       "cache": false,
       "store": "table",
-      "what": "Community event: title, format, venue, start time, capacity.",
+      "what": "Booking Event",
       "tone": "warning",
       "domainName": "Booking",
-      "x": 650, "y": 1350, "r": 45,
-      "lines": ["Event"],
-      "sx": 250, "sy": 240, "tx": 2800, "ty": 100
-    },
-    {
-      "id": "Challenge",
-      "name": "Challenge",
-      "label": "Entity",
-      "domain": "products",
-      "module": "booking",
-      "kind": "detail of one master (moon)",
-      "change": "new",
-      "why": "Hackathon/skill challenge: prizes, submissions, judges.",
-      "was": "",
-      "props": [
-        [ "id", "uuid", "PK", false ],
-        [ "type", "enum", "", false ],
-        [ "startsAt", "ts", "", false ],
-        [ "prizes", "json", "", true ],
-        [ "submissions", "uuid[]", "", true ],
-        [ "judges", "uuid[]", "", true ]
+      "x": 839.0491353343617,
+      "y": 1121.8847050625475,
+      "r": 40,
+      "lines": [
+        "Booking",
+        "Event"
       ],
-      "root": true,
-      "agg": "Challenge",
-      "rls": "public",
-      "keep": "published",
-      "personal": false,
-      "cache": false,
-      "store": "table",
-      "what": "Challenge/hackathon: type, start time, prizes, submissions, judges.",
-      "tone": "warning",
-      "domainName": "Booking",
-      "x": 800, "y": 1350, "r": 45,
-      "lines": ["Challenge"],
-      "sx": 300, "sy": 240, "tx": 3158, "ty": 100
+      "sx": 3500,
+      "sy": 300,
+      "tx": 820,
+      "ty": 2335
     }
   ],
   "edges": [
-    { "s": "CatalogItem", "t": "Course", "type": "inherits", "cross": false, "what": "Course inherits from CatalogItem (abstract base)" },
-    { "s": "CatalogItem", "t": "Program", "type": "inherits", "cross": false, "what": "Program inherits from CatalogItem (abstract base)" },
-    { "s": "CatalogItem", "t": "Path", "type": "inherits", "cross": false, "what": "Path inherits from CatalogItem (abstract base)" },
-    { "s": "CatalogItem", "t": "LiveSession", "type": "inherits", "cross": false, "what": "LiveSession inherits from CatalogItem (abstract base)" },
-    { "s": "CatalogItem", "t": "OnsiteSession", "type": "inherits", "cross": false, "what": "OnsiteSession inherits from CatalogItem (abstract base)" },
-    { "s": "CatalogItem", "t": "LibraryItem", "type": "inherits", "cross": false, "what": "LibraryItem inherits from CatalogItem (abstract base)" },
-    { "s": "CatalogItem", "t": "Product", "type": "inherits", "cross": false, "what": "Product inherits from CatalogItem (abstract base)" },
-    { "s": "CatalogItem", "t": "ProductVersion", "type": "inherits", "cross": false, "what": "ProductVersion inherits from CatalogItem (abstract base)" },
-    { "s": "CatalogItem", "t": "Build", "type": "inherits", "cross": false, "what": "Build inherits from CatalogItem (abstract base)" },
-    { "s": "CatalogItem", "t": "Demo", "type": "inherits", "cross": false, "what": "Demo inherits from CatalogItem (abstract base)" },
-    { "s": "CatalogItem", "t": "License", "type": "inherits", "cross": false, "what": "License inherits from CatalogItem (abstract base)" },
-    { "s": "CatalogItem", "t": "Kit", "type": "inherits", "cross": false, "what": "Kit inherits from CatalogItem (abstract base)" },
-    { "s": "CatalogItem", "t": "WorkspaceBooking", "type": "inherits", "cross": false, "what": "WorkspaceBooking inherits from CatalogItem (abstract base)" },
-    { "s": "CatalogItem", "t": "Event", "type": "inherits", "cross": false, "what": "Event inherits from CatalogItem (abstract base)" },
-    { "s": "CatalogItem", "t": "Challenge", "type": "inherits", "cross": false, "what": "Challenge inherits from CatalogItem (abstract base)" },
-    { "s": "Course", "t": "Module", "type": "hasModule", "cross": false, "table": "Module", "key": "courseId", "target": "Course", "what": "has module" },
-    { "s": "Module", "t": "Lesson", "type": "hasLesson", "cross": false, "table": "Lesson", "key": "moduleId", "target": "Module", "what": "has lesson" },
-    { "s": "Course", "t": "Assessment", "type": "hasAssessment", "cross": false, "what": "has assessment" },
-    { "s": "Course", "t": "Project", "type": "hasProject", "cross": false, "table": "Project", "key": "courseId", "target": "Course", "what": "has project" },
-    { "s": "Program", "t": "Course", "type": "composes", "cross": false, "what": "Program composes multiple Courses" },
-    { "s": "Path", "t": "Course", "type": "hasStep", "cross": false, "what": "Path has ordered Course steps" },
-    { "s": "Path", "t": "Program", "type": "hasStep", "cross": false, "what": "Path has ordered Program steps" },
-    { "s": "Course", "t": "LiveSession", "type": "hasSession", "cross": false, "what": "Course has live session" },
-    { "s": "Course", "t": "OnsiteSession", "type": "hasSession", "cross": false, "what": "Course has onsite session" },
-    { "s": "LibraryItem", "t": "Book", "type": "inherits", "cross": false, "what": "Book inherits from LibraryItem (abstract base)" },
-    { "s": "LibraryItem", "t": "Paper", "type": "inherits", "cross": false, "what": "Paper inherits from LibraryItem (abstract base)" },
-    { "s": "LibraryItem", "t": "Article", "type": "inherits", "cross": false, "what": "Article inherits from LibraryItem (abstract base)" },
-    { "s": "LibraryItem", "t": "Video", "type": "inherits", "cross": false, "what": "Video inherits from LibraryItem (abstract base)" },
-    { "s": "LibraryItem", "t": "Visual", "type": "inherits", "cross": false, "what": "Visual inherits from LibraryItem (abstract base)" },
-    { "s": "LibraryItem", "t": "Audio", "type": "inherits", "cross": false, "what": "Audio inherits from LibraryItem (abstract base)" },
-    { "s": "Product", "t": "ProductVersion", "type": "hasVersion", "cross": false, "table": "ProductVersion", "key": "productId", "target": "Product", "what": "has version" },
-    { "s": "ProductVersion", "t": "Build", "type": "hasBuild", "cross": false, "table": "Build", "key": "productVersionId", "target": "ProductVersion", "what": "has build" },
-    { "s": "Product", "t": "Demo", "type": "hasDemo", "cross": false, "table": "Demo", "key": "productId", "target": "Product", "what": "has demo" },
-    { "s": "ProductVersion", "t": "License", "type": "licensedBy", "cross": false, "table": "License", "key": "productVersionId", "target": "ProductVersion", "what": "licensed by" },
-    { "s": "Product", "t": "Kit", "type": "composes", "cross": false, "what": "Kit composes multiple Products" },
-    { "s": "WorkspaceBooking", "t": "LiveSession", "type": "sharesCalendarWith", "cross": true, "what": "Shared Alexandria calendar with Academy live/onsite sessions" }
+    {
+      "s": "product.core",
+      "t": "product.feature",
+      "type": "references",
+      "cross": false,
+      "table": "product.feature",
+      "key": "product_id",
+      "target": "product.core",
+      "what": "product.feature.product_id references product.core.id."
+    },
+    {
+      "s": "product.core",
+      "t": "product.product_category",
+      "type": "references",
+      "cross": false,
+      "table": "product.product_category",
+      "key": "product_id",
+      "target": "product.core",
+      "what": "product.product_category.product_id references product.core.id."
+    },
+    {
+      "s": "product.core",
+      "t": "product.product_tag",
+      "type": "references",
+      "cross": false,
+      "table": "product.product_tag",
+      "key": "product_id",
+      "target": "product.core",
+      "what": "product.product_tag.product_id references product.core.id."
+    },
+    {
+      "s": "product.core",
+      "t": "learning.course",
+      "type": "inherits",
+      "cross": true,
+      "table": "learning.course",
+      "key": "product_id",
+      "target": "product.core",
+      "what": "learning.course shares its primary key with product.core through product_id."
+    },
+    {
+      "s": "learning.course",
+      "t": "learning.unit",
+      "type": "references",
+      "cross": false,
+      "table": "learning.unit",
+      "key": "course_id",
+      "target": "learning.course",
+      "what": "learning.unit.course_id references learning.course.product_id."
+    },
+    {
+      "s": "learning.unit",
+      "t": "learning.lesson",
+      "type": "references",
+      "cross": false,
+      "table": "learning.lesson",
+      "key": "unit_id",
+      "target": "learning.unit",
+      "what": "learning.lesson.unit_id references learning.unit.id."
+    },
+    {
+      "s": "product.core",
+      "t": "learning.program",
+      "type": "inherits",
+      "cross": true,
+      "table": "learning.program",
+      "key": "product_id",
+      "target": "product.core",
+      "what": "learning.program shares its primary key with product.core through product_id."
+    },
+    {
+      "s": "learning.program",
+      "t": "learning.program_course",
+      "type": "references",
+      "cross": false,
+      "table": "learning.program_course",
+      "key": "program_id",
+      "target": "learning.program",
+      "what": "learning.program_course.program_id references learning.program.product_id."
+    },
+    {
+      "s": "learning.course",
+      "t": "learning.program_course",
+      "type": "references",
+      "cross": false,
+      "table": "learning.program_course",
+      "key": "course_id",
+      "target": "learning.course",
+      "what": "learning.program_course.course_id references learning.course.product_id."
+    },
+    {
+      "s": "product.core",
+      "t": "learning.path",
+      "type": "inherits",
+      "cross": true,
+      "table": "learning.path",
+      "key": "product_id",
+      "target": "product.core",
+      "what": "learning.path shares its primary key with product.core through product_id."
+    },
+    {
+      "s": "learning.path",
+      "t": "learning.path_step",
+      "type": "references",
+      "cross": false,
+      "table": "learning.path_step",
+      "key": "path_id",
+      "target": "learning.path",
+      "what": "learning.path_step.path_id references learning.path.product_id."
+    },
+    {
+      "s": "learning.course",
+      "t": "learning.path_step",
+      "type": "references",
+      "cross": false,
+      "table": "learning.path_step",
+      "key": "course_id",
+      "target": "learning.course",
+      "what": "learning.path_step.course_id references learning.course.product_id."
+    },
+    {
+      "s": "learning.program",
+      "t": "learning.path_step",
+      "type": "references",
+      "cross": false,
+      "table": "learning.path_step",
+      "key": "program_id",
+      "target": "learning.program",
+      "what": "learning.path_step.program_id references learning.program.product_id."
+    },
+    {
+      "s": "product.core",
+      "t": "learning.live_session",
+      "type": "inherits",
+      "cross": true,
+      "table": "learning.live_session",
+      "key": "product_id",
+      "target": "product.core",
+      "what": "learning.live_session shares its primary key with product.core through product_id."
+    },
+    {
+      "s": "learning.course",
+      "t": "learning.live_session",
+      "type": "references",
+      "cross": false,
+      "table": "learning.live_session",
+      "key": "course_id",
+      "target": "learning.course",
+      "what": "learning.live_session.course_id references learning.course.product_id."
+    },
+    {
+      "s": "product.core",
+      "t": "learning.onsite_session",
+      "type": "inherits",
+      "cross": true,
+      "table": "learning.onsite_session",
+      "key": "product_id",
+      "target": "product.core",
+      "what": "learning.onsite_session shares its primary key with product.core through product_id."
+    },
+    {
+      "s": "learning.course",
+      "t": "learning.onsite_session",
+      "type": "references",
+      "cross": false,
+      "table": "learning.onsite_session",
+      "key": "course_id",
+      "target": "learning.course",
+      "what": "learning.onsite_session.course_id references learning.course.product_id."
+    },
+    {
+      "s": "product.core",
+      "t": "learning.certificate_award",
+      "type": "references",
+      "cross": true,
+      "table": "learning.certificate_award",
+      "key": "program_id",
+      "target": "product.core",
+      "what": "learning.certificate_award.program_id references product.core.id."
+    },
+    {
+      "s": "product.core",
+      "t": "library.library_item",
+      "type": "inherits",
+      "cross": true,
+      "table": "library.library_item",
+      "key": "product_id",
+      "target": "product.core",
+      "what": "library.library_item shares its primary key with product.core through product_id."
+    },
+    {
+      "s": "library.library_item",
+      "t": "library.book",
+      "type": "inherits",
+      "cross": false,
+      "table": "library.book",
+      "key": "id",
+      "target": "library.library_item",
+      "what": "library.book shares its primary key with library.library_item through id."
+    },
+    {
+      "s": "library.library_item",
+      "t": "library.paper",
+      "type": "inherits",
+      "cross": false,
+      "table": "library.paper",
+      "key": "id",
+      "target": "library.library_item",
+      "what": "library.paper shares its primary key with library.library_item through id."
+    },
+    {
+      "s": "library.library_item",
+      "t": "library.article",
+      "type": "inherits",
+      "cross": false,
+      "table": "library.article",
+      "key": "id",
+      "target": "library.library_item",
+      "what": "library.article shares its primary key with library.library_item through id."
+    },
+    {
+      "s": "library.library_item",
+      "t": "library.video",
+      "type": "inherits",
+      "cross": false,
+      "table": "library.video",
+      "key": "id",
+      "target": "library.library_item",
+      "what": "library.video shares its primary key with library.library_item through id."
+    },
+    {
+      "s": "library.library_item",
+      "t": "library.visual",
+      "type": "inherits",
+      "cross": false,
+      "table": "library.visual",
+      "key": "id",
+      "target": "library.library_item",
+      "what": "library.visual shares its primary key with library.library_item through id."
+    },
+    {
+      "s": "library.library_item",
+      "t": "library.audio",
+      "type": "inherits",
+      "cross": false,
+      "table": "library.audio",
+      "key": "id",
+      "target": "library.library_item",
+      "what": "library.audio shares its primary key with library.library_item through id."
+    },
+    {
+      "s": "library.library_item",
+      "t": "library.audio",
+      "type": "references",
+      "cross": false,
+      "table": "library.audio",
+      "key": "source_text_id",
+      "target": "library.library_item",
+      "what": "library.audio.source_text_id references library.library_item.product_id."
+    },
+    {
+      "s": "library.library_item",
+      "t": "library.item_related",
+      "type": "references",
+      "cross": false,
+      "table": "library.item_related",
+      "key": "item_id",
+      "target": "library.library_item",
+      "what": "library.item_related.item_id references library.library_item.product_id."
+    },
+    {
+      "s": "library.library_item",
+      "t": "library.item_related",
+      "type": "references",
+      "cross": false,
+      "table": "library.item_related",
+      "key": "related_item_id",
+      "target": "library.library_item",
+      "what": "library.item_related.related_item_id references library.library_item.product_id."
+    },
+    {
+      "s": "product.core",
+      "t": "marketplace.product",
+      "type": "inherits",
+      "cross": true,
+      "table": "marketplace.product",
+      "key": "product_id",
+      "target": "product.core",
+      "what": "marketplace.product shares its primary key with product.core through product_id."
+    },
+    {
+      "s": "marketplace.product",
+      "t": "marketplace.product_version",
+      "type": "references",
+      "cross": false,
+      "table": "marketplace.product_version",
+      "key": "product_id",
+      "target": "marketplace.product",
+      "what": "marketplace.product_version.product_id references marketplace.product.product_id."
+    },
+    {
+      "s": "marketplace.product_version",
+      "t": "marketplace.build",
+      "type": "references",
+      "cross": false,
+      "table": "marketplace.build",
+      "key": "product_version_id",
+      "target": "marketplace.product_version",
+      "what": "marketplace.build.product_version_id references marketplace.product_version.id."
+    },
+    {
+      "s": "marketplace.product",
+      "t": "marketplace.demo",
+      "type": "references",
+      "cross": false,
+      "table": "marketplace.demo",
+      "key": "product_id",
+      "target": "marketplace.product",
+      "what": "marketplace.demo.product_id references marketplace.product.product_id."
+    },
+    {
+      "s": "marketplace.product_version",
+      "t": "marketplace.license",
+      "type": "references",
+      "cross": false,
+      "table": "marketplace.license",
+      "key": "product_version_id",
+      "target": "marketplace.product_version",
+      "what": "marketplace.license.product_version_id references marketplace.product_version.id."
+    },
+    {
+      "s": "product.core",
+      "t": "marketplace.kit",
+      "type": "inherits",
+      "cross": true,
+      "table": "marketplace.kit",
+      "key": "product_id",
+      "target": "product.core",
+      "what": "marketplace.kit shares its primary key with product.core through product_id."
+    },
+    {
+      "s": "marketplace.kit",
+      "t": "marketplace.kit_item",
+      "type": "references",
+      "cross": false,
+      "table": "marketplace.kit_item",
+      "key": "kit_id",
+      "target": "marketplace.kit",
+      "what": "marketplace.kit_item.kit_id references marketplace.kit.product_id."
+    },
+    {
+      "s": "marketplace.product",
+      "t": "marketplace.kit_item",
+      "type": "references",
+      "cross": false,
+      "table": "marketplace.kit_item",
+      "key": "product_id",
+      "target": "marketplace.product",
+      "what": "marketplace.kit_item.product_id references marketplace.product.product_id."
+    },
+    {
+      "s": "marketplace.product",
+      "t": "marketplace.product_screenshot",
+      "type": "references",
+      "cross": false,
+      "table": "marketplace.product_screenshot",
+      "key": "product_id",
+      "target": "marketplace.product",
+      "what": "marketplace.product_screenshot.product_id references marketplace.product.product_id."
+    },
+    {
+      "s": "marketplace.product",
+      "t": "marketplace.product_tech",
+      "type": "references",
+      "cross": false,
+      "table": "marketplace.product_tech",
+      "key": "product_id",
+      "target": "marketplace.product",
+      "what": "marketplace.product_tech.product_id references marketplace.product.product_id."
+    },
+    {
+      "s": "product.core",
+      "t": "booking.workspace_booking",
+      "type": "inherits",
+      "cross": true,
+      "table": "booking.workspace_booking",
+      "key": "product_id",
+      "target": "product.core",
+      "what": "booking.workspace_booking shares its primary key with product.core through product_id."
+    },
+    {
+      "s": "product.core",
+      "t": "booking.event",
+      "type": "inherits",
+      "cross": true,
+      "table": "booking.event",
+      "key": "product_id",
+      "target": "product.core",
+      "what": "booking.event shares its primary key with product.core through product_id."
+    }
   ]
 }
